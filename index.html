@@ -432,7 +432,7 @@
         <div class="subtitle">163 cm ｜ 目標 2027/04/20 降至 65.0 kg</div>
       </div>
       <div style="display:flex; gap:6px;">
-        <button class="icon-btn" onclick="openSettings()">設定 / API</button>
+        <button class="icon-btn" onclick="openSettings()">目標設定</button>
         <button class="icon-btn" onclick="exportCSV()">匯出 CSV</button>
       </div>
     </header>
@@ -553,12 +553,11 @@
 
       <div class="photo-row">
         <label class="btn-secondary" style="cursor:pointer; display:inline-block;">
-          上傳 / 拍攝食物照片
+          附加食物照片（僅存本機）
           <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhoto(event)" />
         </label>
         <img id="photoPreview" class="photo-preview" alt="預覽" />
-        <button type="button" id="aiAnalyzeBtn" class="btn-secondary" style="display:none; background:var(--wood-light);" onclick="analyzePhotoWithAI()">AI 辨識熱量</button>
-        <span id="aiStatus" style="font-size:0.78rem; color:var(--text-muted);"></span>
+        <button type="button" id="clearPhotoBtn" class="btn-secondary" style="display:none;" onclick="clearPhoto()">移除照片</button>
       </div>
 
       <div class="form-grid">
@@ -630,7 +629,7 @@
 
     <!-- 備份與資料管理 -->
     <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <span style="font-size:0.8rem; color:var(--text-muted);">所有資料皆儲存在您的瀏覽器本機 (localStorage)</span>
+      <span style="font-size:0.8rem; color:var(--text-muted);">純離線運作，無任何外部連線，資料僅存於瀏覽器本機</span>
       <div style="display:flex; gap:8px;">
         <button class="btn-secondary" onclick="exportJSON()">備份 JSON</button>
         <label class="btn-secondary" style="cursor:pointer;">
@@ -641,11 +640,11 @@
     </div>
   </div>
 
-  <!-- 設定視窗 -->
+  <!-- 目標設定視窗 -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
-      <h3>目標參數與選填 AI 設定</h3>
-      <p>可依減脂進度微調每日目標上限，或選填個人 Gemini API Key 以啟用拍照自動估算營養素。</p>
+      <h3>每日營養目標微調</h3>
+      <p>可依體重下降進度每 2–3 週微調一次每日目標上限（僅儲存於本機瀏覽器）。</p>
       <div class="macro-inputs" style="margin-bottom:12px;">
         <label class="field">
           目標熱量 (kcal)
@@ -664,10 +663,6 @@
           <input type="number" id="setCarb" value="145" />
         </label>
       </div>
-      <label class="field">
-        Gemini API Key（選填，僅存於本機瀏覽器）
-        <input type="text" id="setApiKey" placeholder="AIzaSy..." />
-      </label>
       <div class="modal-actions">
         <button class="btn-secondary" onclick="closeSettings()">取消</button>
         <button class="btn-primary" style="width:auto;" onclick="saveSettings()">儲存設定</button>
@@ -687,6 +682,7 @@
       { name: '煎鮭魚排 120g', cal: 245, pro: 24, fat: 16, carb: 0 },
       { name: '水煮蛋 2 顆', cal: 145, pro: 12.6, fat: 10, carb: 1.2 },
       { name: '光泉濃豆漿 375ml', cal: 188, pro: 19.1, fat: 8.6, carb: 8.3 },
+      { name: '豆漿咖啡 300ml', cal: 135, pro: 13.5, fat: 6.0, carb: 6.5 },
       { name: '樂維根植物蛋白 1 份', cal: 155, pro: 23, fat: 3, carb: 9 },
       { name: '板豆腐半盒 150g', cal: 125, pro: 13, fat: 7, carb: 3 },
       { name: '氣炸櫛瓜+鴻喜菇一盤', cal: 75, pro: 3.5, fat: 3.5, carb: 8 },
@@ -696,7 +692,6 @@
 
     let state = {
       targets: { cal: 1600, pro: 120, fat: 50, carb: 145 },
-      apiKey: '',
       weights: [{ date: getTodayStr(), weight: 73.5 }],
       logs: {}
     };
@@ -714,7 +709,11 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          state = { ...state, ...parsed };
+          state = {
+            targets: parsed.targets || state.targets,
+            weights: parsed.weights || state.weights,
+            logs: parsed.logs || state.logs
+          };
         }
       } catch (e) { console.error(e); }
     }
@@ -810,55 +809,18 @@
           const preview = document.getElementById('photoPreview');
           preview.src = currentPhotoBase64;
           preview.style.display = 'inline-block';
-          if (state.apiKey) {
-            document.getElementById('aiAnalyzeBtn').style.display = 'inline-block';
-          }
+          document.getElementById('clearPhotoBtn').style.display = 'inline-block';
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    async function analyzePhotoWithAI() {
-      if (!state.apiKey || !currentPhotoBase64) return;
-      const status = document.getElementById('aiStatus');
-      status.textContent = 'AI 估算中...';
-      try {
-        const base64Data = currentPhotoBase64.split(',')[1];
-        const note = document.getElementById('foodName').value || '未提供文字補充';
-        const prompt = `你是專業減脂飲食精算師。請根據這張食物照片與補充說明（${note}），估算整份餐點的名稱、總熱量(kcal)、蛋白質(g)、脂肪(g)、碳水化合物(g)。請只回傳純 JSON 格式：{"name":"食物簡稱","cal":數字,"pro":數字,"fat":數字,"carb":數字}`;
-
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: 'image/jpeg', data: base64Data } }
-              ]
-            }]
-          })
-        });
-        const data = await res.json();
-        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const jsonMatch = text.match(/\{[\s\S]*\}/);
-        if (jsonMatch) {
-          const parsed = JSON.parse(jsonMatch[0]);
-          if (parsed.name && !document.getElementById('foodName').value) {
-            document.getElementById('foodName').value = parsed.name;
-          }
-          document.getElementById('inCal').value = Math.round(parsed.cal || 0);
-          document.getElementById('inPro').value = +(parsed.pro || 0).toFixed(1);
-          document.getElementById('inFat').value = +(parsed.fat || 0).toFixed(1);
-          document.getElementById('inCarb').value = +(parsed.carb || 0).toFixed(1);
-          status.textContent = '已填入 AI 估算值，可微調後儲存';
-        } else {
-          status.textContent = '無法解析回傳格式，請手動輸入';
-        }
-      } catch (err) {
-        status.textContent = '辨識失敗，請檢查 API Key 或網路';
-      }
+    function clearPhoto() {
+      currentPhotoBase64 = '';
+      document.getElementById('photoInput').value = '';
+      document.getElementById('photoPreview').style.display = 'none';
+      document.getElementById('clearPhotoBtn').style.display = 'none';
     }
 
     function addMeal() {
@@ -883,11 +845,7 @@
       document.getElementById('inPro').value = '';
       document.getElementById('inFat').value = '';
       document.getElementById('inCarb').value = '';
-      document.getElementById('photoInput').value = '';
-      document.getElementById('photoPreview').style.display = 'none';
-      document.getElementById('aiAnalyzeBtn').style.display = 'none';
-      document.getElementById('aiStatus').textContent = '';
-      currentPhotoBase64 = '';
+      clearPhoto();
       renderAll();
     }
 
@@ -1048,7 +1006,6 @@
       document.getElementById('setPro').value = state.targets.pro;
       document.getElementById('setFat').value = state.targets.fat;
       document.getElementById('setCarb').value = state.targets.carb;
-      document.getElementById('setApiKey').value = state.apiKey || '';
       document.getElementById('settingsModal').style.display = 'flex';
     }
 
@@ -1061,7 +1018,6 @@
       state.targets.pro = parseFloat(document.getElementById('setPro').value) || 120;
       state.targets.fat = parseFloat(document.getElementById('setFat').value) || 50;
       state.targets.carb = parseFloat(document.getElementById('setCarb').value) || 145;
-      state.apiKey = document.getElementById('setApiKey').value.trim();
       saveState();
       closeSettings();
       renderAll();
@@ -1071,29 +1027,21 @@
       const date = document.getElementById('datePicker').value;
       const meals = state.logs[date] || [];
       let sumCal = 0, sumPro = 0, sumFat = 0, sumCarb = 0;
-      let md = `### ${date} 飲食精算紀錄
-| 餐別 | 食物內容 | 熱量(kcal) | 蛋白質(g) | 脂肪(g) | 碳水(g) |
-|---|---|---:|---:|---:|---:|
-`;
+      let md = `### ${date} 飲食精算紀錄\n| 餐別 | 食物內容 | 熱量(kcal) | 蛋白質(g) | 脂肪(g) | 碳水(g) |\n|---|---|---:|---:|---:|---:|\n`;
       meals.forEach(m => {
         sumCal += m.cal; sumPro += m.pro; sumFat += m.fat; sumCarb += m.carb;
-        md += `| ${m.type} | ${m.name} | ${Math.round(m.cal)} | ${m.pro.toFixed(1)} | ${m.fat.toFixed(1)} | ${m.carb.toFixed(1)} |
-`;
+        md += `| ${m.type} | ${m.name} | ${Math.round(m.cal)} | ${m.pro.toFixed(1)} | ${m.fat.toFixed(1)} | ${m.carb.toFixed(1)} |\n`;
       });
-      md += `| **累積總計** | — | **${Math.round(sumCal)}** | **${sumPro.toFixed(1)}** | **${sumFat.toFixed(1)}** | **${sumCarb.toFixed(1)}** |
-`;
-      md += `| **剩餘額度** | — | **${Math.max(0, Math.round(state.targets.cal - sumCal))}** | **還需 ${Math.max(0, state.targets.pro - sumPro).toFixed(1)}** | **${Math.max(0, state.targets.fat - sumFat).toFixed(1)}** | **${Math.max(0, state.targets.carb - sumCarb).toFixed(1)}** |
-`;
+      md += `| **累積總計** | — | **${Math.round(sumCal)}** | **${sumPro.toFixed(1)}** | **${sumFat.toFixed(1)}** | **${sumCarb.toFixed(1)}** |\n`;
+      md += `| **剩餘額度** | — | **${Math.max(0, Math.round(state.targets.cal - sumCal))}** | **還需 ${Math.max(0, state.targets.pro - sumPro).toFixed(1)}** | **${Math.max(0, state.targets.fat - sumFat).toFixed(1)}** | **${Math.max(0, state.targets.carb - sumCarb).toFixed(1)}** |\n`;
       navigator.clipboard.writeText(md).then(() => alert('已複製今日 Markdown 表格，可直接貼上對話框！'));
     }
 
     function exportCSV() {
-      let csv = '﻿日期,餐別,食物內容,熱量(kcal),蛋白質(g),脂肪(g),碳水(g)
-';
+      let csv = '\uFEFF日期,餐別,食物內容,熱量(kcal),蛋白質(g),脂肪(g),碳水(g)\n';
       Object.keys(state.logs).sort().forEach(date => {
         state.logs[date].forEach(m => {
-          csv += `${date},${m.type},"${m.name.replace(/"/g, '""')}",${m.cal},${m.pro},${m.fat},${m.carb}
-`;
+          csv += `${date},${m.type},"${m.name.replace(/"/g, '""')}",${m.cal},${m.pro},${m.fat},${m.carb}\n`;
         });
       });
       downloadFile(csv, `fat-loss-log-${getTodayStr()}.csv`, 'text/csv;charset=utf-8;');
@@ -1111,7 +1059,11 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           if (parsed && parsed.targets && parsed.logs) {
-            state = parsed;
+            state = {
+              targets: parsed.targets,
+              weights: parsed.weights || state.weights,
+              logs: parsed.logs
+            };
             saveState();
             updateCountdown();
             renderAll();
