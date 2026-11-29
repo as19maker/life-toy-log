@@ -100,49 +100,80 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
-    /* Goal & Weight Bar */
+    /* Goal & Body Metrics */
     .goal-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
       margin-bottom: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .goal-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     .stat-box {
       background: var(--surface-muted);
       border-radius: 10px;
-      padding: 10px;
+      padding: 10px 8px;
       text-align: center;
     }
 
     .stat-label {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
     }
 
     .stat-val {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       margin-top: 2px;
       color: var(--text);
     }
 
-    .weight-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-top: 10px;
+    .stat-sub {
+      font-size: 0.7rem;
+      color: var(--wood-dark);
+      margin-top: 1px;
     }
 
-    .weight-row input {
-      width: 110px;
-      padding: 7px 10px;
+    .body-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .body-inputs { grid-template-columns: 1fr; }
+    }
+
+    .metric-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .metric-row span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .metric-row input {
+      width: 82px;
+      padding: 6px 8px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 0.9rem;
-      background: var(--bg);
+      font-size: 0.88rem;
+      background: var(--surface);
     }
 
     /* Progress Bars */
@@ -260,12 +291,32 @@
 
     .chip:hover { background: var(--wood-light); }
 
+    .chip.workout-chip {
+      background: #eef3ef;
+      border-color: #d3e0d6;
+    }
+
+    .chip.workout-chip:hover {
+      background: #dce8df;
+    }
+
     /* Form */
     .form-grid {
       display: grid;
       grid-template-columns: 110px 1fr;
       gap: 8px;
       margin-bottom: 8px;
+    }
+
+    .workout-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 90px 100px auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    @media (max-width: 560px) {
+      .workout-form-grid { grid-template-columns: 1fr 1fr; }
     }
 
     .macro-inputs {
@@ -320,6 +371,7 @@
       padding: 7px 12px;
       font-size: 0.82rem;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     /* Photo box */
@@ -398,6 +450,33 @@
       background: var(--bg);
     }
 
+    /* Workout list */
+    .workout-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .workout-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.83rem;
+    }
+
+    .badge-note {
+      font-size: 0.73rem;
+      color: var(--green);
+      background: var(--green-bg);
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
     /* Modal */
     .modal-backdrop {
       position: fixed;
@@ -437,37 +516,54 @@
       </div>
     </header>
 
-    <!-- 目標與體重追蹤 -->
+    <!-- 目標、體重與腰圍追蹤 -->
     <div class="card">
       <div class="card-title">
-        <span>減脂進度總覽</span>
+        <span>體態與減脂進度總覽</span>
         <span id="countdownText" style="font-size:0.8rem; color:var(--wood-dark);">計算中...</span>
       </div>
       <div class="goal-grid">
         <div class="stat-box">
-          <div class="stat-label">起始體重</div>
-          <div class="stat-val">73.5 kg</div>
+          <div class="stat-label">起始 / 目標體重</div>
+          <div class="stat-val">73.5 → 65.0</div>
+          <div class="stat-sub">目標 -8.5 kg</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">目前體重</div>
+          <div class="stat-label">最新體重</div>
           <div class="stat-val" id="currentWeightDisplay">73.5 kg</div>
+          <div class="stat-sub" id="weightDiffText">累積 -0.0 kg</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">目標體重</div>
-          <div class="stat-val">65.0 kg</div>
+          <div class="stat-label">最新腰圍</div>
+          <div class="stat-val" id="currentWaistDisplay">尚未記錄</div>
+          <div class="stat-sub" id="waistDiffText">建議每週固定量 1 次</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">建議週減幅</div>
+          <div class="stat-val" id="weeklyPaceText">-0.42 kg</div>
+          <div class="stat-sub">穩定赤字不掉肌</div>
         </div>
       </div>
+
       <div class="bar-track" style="height:10px;">
         <div class="bar-fill ok" id="weightProgressBar" style="width:0%;"></div>
       </div>
       <div class="macro-sub">
-        <span id="weightProgressText">已減去 0.0 kg / 目標 8.5 kg (0%)</span>
-        <span id="weeklyPaceText">建議每週 -0.42 kg</span>
+        <span id="weightProgressText">體重進度：已減去 0.0 kg / 目標 8.5 kg (0%)</span>
+        <span id="lastBodyDateText"></span>
       </div>
-      <div class="weight-row">
-        <span style="font-size:0.82rem; color:var(--text-muted);">更新今日體重：</span>
-        <input type="number" id="weightInput" step="0.1" min="40" max="150" placeholder="73.5" />
-        <button class="btn-secondary" onclick="saveWeight()">記錄體重</button>
+
+      <div class="body-inputs">
+        <div class="metric-row">
+          <span>體重 (kg)：</span>
+          <input type="number" id="weightInput" step="0.1" min="35" max="180" placeholder="73.5" />
+          <button class="btn-secondary" onclick="saveWeight()">記錄</button>
+        </div>
+        <div class="metric-row">
+          <span>腰圍 (cm)：</span>
+          <input type="number" id="waistInput" step="0.1" min="45" max="150" placeholder="例 82.0" />
+          <button class="btn-secondary" onclick="saveWaist()">記錄</button>
+        </div>
       </div>
     </div>
 
@@ -598,6 +694,34 @@
       <button class="btn-primary" onclick="addMeal()">加入今日精算表</button>
     </div>
 
+    <!-- 今日運動與消耗紀錄（獨立計算、不回補飲食熱量） -->
+    <div class="card">
+      <div class="card-title">
+        <span>今日運動與熱量消耗紀錄</span>
+        <span class="badge-note">獨立追蹤・不回補飲食額度</span>
+      </div>
+
+      <div class="chips" id="workoutChips"></div>
+
+      <div class="workout-form-grid">
+        <label class="field">
+          運動項目（可自由輸入）
+          <input type="text" id="workName" placeholder="例：滑板練習 / 重訓 / 跑步 5K" />
+        </label>
+        <label class="field">
+          時間 (分)
+          <input type="number" id="workMin" min="0" step="5" placeholder="60" />
+        </label>
+        <label class="field">
+          消耗 (kcal)
+          <input type="number" id="workCal" min="0" step="10" placeholder="選填" />
+        </label>
+        <button class="btn-secondary" style="height:37px;" onclick="addWorkout()">+ 記錄運動</button>
+      </div>
+
+      <div class="workout-list" id="workoutList"></div>
+    </div>
+
     <!-- 今日精簡餐次表與下一餐建議 -->
     <div class="card">
       <div class="card-title">
@@ -690,10 +814,22 @@
       { name: '蒸地瓜 120g', cal: 145, pro: 1.8, fat: 0.3, carb: 34 }
     ];
 
+    const WORKOUT_PRESETS = [
+      { name: '滑板練習', min: 60, cal: 240 },
+      { name: '重訓 / 肌力訓練', min: 60, cal: 260 },
+      { name: '跑步 5K', min: 35, cal: 300 },
+      { name: '河濱／公路騎車', min: 60, cal: 320 },
+      { name: '走路機坡度 10', min: 30, cal: 190 },
+      { name: '爵士鼓練習', min: 60, cal: 180 },
+      { name: 'Urban 舞蹈基礎', min: 45, cal: 200 }
+    ];
+
     let state = {
       targets: { cal: 1600, pro: 120, fat: 50, carb: 145 },
       weights: [{ date: getTodayStr(), weight: 73.5 }],
-      logs: {}
+      waists: [],
+      logs: {},
+      workouts: {}
     };
 
     let currentPhotoBase64 = '';
@@ -712,7 +848,9 @@
           state = {
             targets: parsed.targets || state.targets,
             weights: parsed.weights || state.weights,
-            logs: parsed.logs || state.logs
+            waists: parsed.waists || [],
+            logs: parsed.logs || {},
+            workouts: parsed.workouts || {}
           };
         }
       } catch (e) { console.error(e); }
@@ -726,28 +864,55 @@
       loadState();
       document.getElementById('datePicker').value = getTodayStr();
       renderPresets();
-      updateCountdown();
+      renderWorkoutPresets();
+      updateBodyMetrics();
       renderAll();
     }
 
-    function updateCountdown() {
+    function updateBodyMetrics() {
       const today = new Date();
       const diffDays = Math.max(0, Math.ceil((TARGET_DATE - today) / (1000 * 60 * 60 * 24)));
       document.getElementById('countdownText').textContent = `距離 2027/04/20 還有 ${diffDays} 天`;
 
-      const latestWeight = state.weights.length ? state.weights[state.weights.length - 1].weight : START_WEIGHT;
+      // 體重計算
+      const latestWeightObj = state.weights.length ? state.weights[state.weights.length - 1] : { date: '', weight: START_WEIGHT };
+      const latestWeight = latestWeightObj.weight;
       document.getElementById('currentWeightDisplay').textContent = `${latestWeight.toFixed(1)} kg`;
       document.getElementById('weightInput').placeholder = latestWeight.toFixed(1);
 
-      const lost = Math.max(0, START_WEIGHT - latestWeight);
+      const lost = START_WEIGHT - latestWeight;
+      const lostPositive = Math.max(0, lost);
       const totalToLose = START_WEIGHT - TARGET_WEIGHT;
-      const pct = Math.min(100, Math.round((lost / totalToLose) * 100));
+      const pct = Math.min(100, Math.round((lostPositive / totalToLose) * 100));
+
+      document.getElementById('weightDiffText').textContent = lost >= 0 ? `累積 -${lost.toFixed(1)} kg` : `較起始 +${Math.abs(lost).toFixed(1)} kg`;
       document.getElementById('weightProgressBar').style.width = `${pct}%`;
-      document.getElementById('weightProgressText').textContent = `已減去 ${lost.toFixed(1)} kg / 目標 ${totalToLose.toFixed(1)} kg (${pct}%)`;
+      document.getElementById('weightProgressText').textContent = `體重進度：已減去 ${lostPositive.toFixed(1)} kg / 目標 ${totalToLose.toFixed(1)} kg (${pct}%)`;
 
       const remWeight = Math.max(0, latestWeight - TARGET_WEIGHT);
       const weeksLeft = Math.max(1, diffDays / 7);
-      document.getElementById('weeklyPaceText').textContent = `剩餘平均每週 -${(remWeight / weeksLeft).toFixed(2)} kg`;
+      document.getElementById('weeklyPaceText').textContent = `-${(remWeight / weeksLeft).toFixed(2)} kg`;
+
+      // 腰圍計算
+      if (state.waists && state.waists.length > 0) {
+        const firstWaist = state.waists[0].waist;
+        const latestWaistObj = state.waists[state.waists.length - 1];
+        const latestWaist = latestWaistObj.waist;
+        const waistDiff = firstWaist - latestWaist;
+        document.getElementById('currentWaistDisplay').textContent = `${latestWaist.toFixed(1)} cm`;
+        document.getElementById('waistInput').placeholder = latestWaist.toFixed(1);
+        document.getElementById('waistDiffText').textContent = state.waists.length > 1
+          ? (waistDiff >= 0 ? `較首次 -${waistDiff.toFixed(1)} cm` : `較首次 +${Math.abs(waistDiff).toFixed(1)} cm`)
+          : `基準紀錄 (${latestWaistObj.date.slice(5)})`;
+      } else {
+        document.getElementById('currentWaistDisplay').textContent = '尚未記錄';
+        document.getElementById('waistDiffText').textContent = '建議每週固定量 1 次';
+      }
+
+      const notes = [];
+      if (latestWeightObj.date) notes.push(`體重更新：${latestWeightObj.date}`);
+      if (state.waists && state.waists.length > 0) notes.push(`腰圍更新：${state.waists[state.waists.length - 1].date}`);
+      document.getElementById('lastBodyDateText').textContent = notes.join(' ｜ ');
     }
 
     function saveWeight() {
@@ -760,7 +925,21 @@
       state.weights.sort((a, b) => a.date.localeCompare(b.date));
       saveState();
       document.getElementById('weightInput').value = '';
-      updateCountdown();
+      updateBodyMetrics();
+    }
+
+    function saveWaist() {
+      const val = parseFloat(document.getElementById('waistInput').value);
+      if (!val || val < 45 || val > 150) return;
+      const date = document.getElementById('datePicker').value || getTodayStr();
+      if (!state.waists) state.waists = [];
+      const idx = state.waists.findIndex(w => w.date === date);
+      if (idx >= 0) state.waists[idx].waist = val;
+      else state.waists.push({ date, waist: val });
+      state.waists.sort((a, b) => a.date.localeCompare(b.date));
+      saveState();
+      document.getElementById('waistInput').value = '';
+      updateBodyMetrics();
     }
 
     function renderPresets() {
@@ -778,6 +957,80 @@
       document.getElementById('inPro').value = +((parseFloat(document.getElementById('inPro').value) || 0) + p.pro).toFixed(1);
       document.getElementById('inFat').value = +((parseFloat(document.getElementById('inFat').value) || 0) + p.fat).toFixed(1);
       document.getElementById('inCarb').value = +((parseFloat(document.getElementById('inCarb').value) || 0) + p.carb).toFixed(1);
+    }
+
+    function renderWorkoutPresets() {
+      const wrap = document.getElementById('workoutChips');
+      wrap.innerHTML = WORKOUT_PRESETS.map((w, idx) =>
+        `<button type="button" class="chip workout-chip" onclick="applyWorkoutPreset(${idx})">+ ${w.name}</button>`
+      ).join('');
+    }
+
+    function applyWorkoutPreset(idx) {
+      const w = WORKOUT_PRESETS[idx];
+      document.getElementById('workName').value = w.name;
+      document.getElementById('workMin').value = w.min;
+      document.getElementById('workCal').value = w.cal;
+    }
+
+    function addWorkout() {
+      const date = document.getElementById('datePicker').value || getTodayStr();
+      const name = document.getElementById('workName').value.trim();
+      if (!name) return;
+      const min = parseInt(document.getElementById('workMin').value, 10) || 0;
+      const cal = parseInt(document.getElementById('workCal').value, 10) || 0;
+
+      if (!state.workouts[date]) state.workouts[date] = [];
+      state.workouts[date].push({ id: Date.now(), name, min, cal });
+      saveState();
+
+      document.getElementById('workName').value = '';
+      document.getElementById('workMin').value = '';
+      document.getElementById('workCal').value = '';
+      renderWorkouts();
+    }
+
+    function deleteWorkout(id) {
+      const date = document.getElementById('datePicker').value;
+      if (!state.workouts[date]) return;
+      state.workouts[date] = state.workouts[date].filter(w => w.id !== id);
+      saveState();
+      renderWorkouts();
+    }
+
+    function renderWorkouts() {
+      const date = document.getElementById('datePicker').value || getTodayStr();
+      const list = state.workouts[date] || [];
+      const wrap = document.getElementById('workoutList');
+      if (list.length === 0) {
+        wrap.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted); padding:4px 2px;">本日尚無運動紀錄（消耗熱量不加回飲食上限，避免重複計算）。</div>`;
+        return;
+      }
+      let totalMin = 0, totalCal = 0;
+      let html = list.map(w => {
+        totalMin += w.min;
+        totalCal += w.cal;
+        const meta = [
+          w.min ? `${w.min} 分鐘` : '',
+          w.cal ? `約消耗 ${w.cal} kcal` : ''
+        ].filter(Boolean).join(' ｜ ');
+        return `
+          <div class="workout-item">
+            <div>
+              <strong>${escapeHtml(w.name)}</strong>
+              ${meta ? `<span style="color:var(--text-muted); margin-left:8px;">${meta}</span>` : ''}
+            </div>
+            <button class="del-btn" onclick="deleteWorkout(${w.id})">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      if (list.length > 0 && (totalMin > 0 || totalCal > 0)) {
+        html += `<div style="font-size:0.8rem; color:var(--wood-dark); text-align:right; padding-top:2px;">
+          今日運動累計：${totalMin} 分鐘${totalCal > 0 ? ` ｜ 估算消耗 ${totalCal} kcal` : ''}
+        </div>`;
+      }
+      wrap.innerHTML = html;
     }
 
     function changeDate(delta) {
@@ -932,7 +1185,7 @@
       // 渲染表格
       const tbody = document.getElementById('mealTableBody');
       if (meals.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">本日尚無紀錄</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">本日尚無飲食紀錄</td></tr>`;
       } else {
         let rows = meals.map(m => `
           <tr>
@@ -967,7 +1220,7 @@
         tbody.innerHTML = rows;
       }
 
-      // 動態下一餐建議
+      renderWorkouts();
       updateNextMealAdvice(meals.length, remCal, remPro, remFat, remCarb, isLowCarbDinner);
     }
 
@@ -1026,23 +1279,53 @@
     function copyDailyMarkdown() {
       const date = document.getElementById('datePicker').value;
       const meals = state.logs[date] || [];
+      const wList = state.workouts[date] || [];
       let sumCal = 0, sumPro = 0, sumFat = 0, sumCarb = 0;
-      let md = `### ${date} 飲食精算紀錄\n| 餐別 | 食物內容 | 熱量(kcal) | 蛋白質(g) | 脂肪(g) | 碳水(g) |\n|---|---|---:|---:|---:|---:|\n`;
+      let md = `### ${date} 飲食與運動精算紀錄
+| 餐別 | 食物內容 | 熱量(kcal) | 蛋白質(g) | 脂肪(g) | 碳水(g) |
+|---|---|---:|---:|---:|---:|
+`;
       meals.forEach(m => {
         sumCal += m.cal; sumPro += m.pro; sumFat += m.fat; sumCarb += m.carb;
-        md += `| ${m.type} | ${m.name} | ${Math.round(m.cal)} | ${m.pro.toFixed(1)} | ${m.fat.toFixed(1)} | ${m.carb.toFixed(1)} |\n`;
+        md += `| ${m.type} | ${m.name} | ${Math.round(m.cal)} | ${m.pro.toFixed(1)} | ${m.fat.toFixed(1)} | ${m.carb.toFixed(1)} |
+`;
       });
-      md += `| **累積總計** | — | **${Math.round(sumCal)}** | **${sumPro.toFixed(1)}** | **${sumFat.toFixed(1)}** | **${sumCarb.toFixed(1)}** |\n`;
-      md += `| **剩餘額度** | — | **${Math.max(0, Math.round(state.targets.cal - sumCal))}** | **還需 ${Math.max(0, state.targets.pro - sumPro).toFixed(1)}** | **${Math.max(0, state.targets.fat - sumFat).toFixed(1)}** | **${Math.max(0, state.targets.carb - sumCarb).toFixed(1)}** |\n`;
-      navigator.clipboard.writeText(md).then(() => alert('已複製今日 Markdown 表格，可直接貼上對話框！'));
+      md += `| **累積總計** | — | **${Math.round(sumCal)}** | **${sumPro.toFixed(1)}** | **${sumFat.toFixed(1)}** | **${sumCarb.toFixed(1)}** |
+`;
+      md += `| **剩餘額度** | — | **${Math.max(0, Math.round(state.targets.cal - sumCal))}** | **還需 ${Math.max(0, state.targets.pro - sumPro).toFixed(1)}** | **${Math.max(0, state.targets.fat - sumFat).toFixed(1)}** | **${Math.max(0, state.targets.carb - sumCarb).toFixed(1)}** |
+`;
+      if (wList.length > 0) {
+        md += `
+**今日運動：** ` + wList.map(w => `${w.name}${w.min ? ` ${w.min}分` : ''}${w.cal ? ` (約${w.cal}kcal)` : ''}`).join('、') + '
+';
+      }
+      navigator.clipboard.writeText(md).then(() => alert('已複製今日 Markdown 紀錄，可直接貼上對話框！'));
     }
 
     function exportCSV() {
-      let csv = '\uFEFF日期,餐別,食物內容,熱量(kcal),蛋白質(g),脂肪(g),碳水(g)\n';
-      Object.keys(state.logs).sort().forEach(date => {
-        state.logs[date].forEach(m => {
-          csv += `${date},${m.type},"${m.name.replace(/"/g, '""')}",${m.cal},${m.pro},${m.fat},${m.carb}\n`;
+      let csv = '﻿日期,類別,項目內容,熱量(kcal),蛋白質(g),脂肪(g),碳水(g)
+';
+      const allDates = new Set([
+        ...Object.keys(state.logs),
+        ...Object.keys(state.workouts),
+        ...state.weights.map(w => w.date),
+        ...(state.waists || []).map(w => w.date)
+      ]);
+      Array.from(allDates).sort().forEach(date => {
+        (state.logs[date] || []).forEach(m => {
+          csv += `${date},${m.type},"${m.name.replace(/"/g, '""')}",${m.cal},${m.pro},${m.fat},${m.carb}
+`;
         });
+        (state.workouts[date] || []).forEach(w => {
+          csv += `${date},運動,"${w.name.replace(/"/g, '""')}${w.min ? ` (${w.min}分)` : ''}",-${w.cal || 0},,,
+`;
+        });
+        const wRec = state.weights.find(w => w.date === date);
+        if (wRec) csv += `${date},體重記錄,${wRec.weight} kg,,,,
+`;
+        const waistRec = (state.waists || []).find(w => w.date === date);
+        if (waistRec) csv += `${date},腰圍記錄,${waistRec.waist} cm,,,,
+`;
       });
       downloadFile(csv, `fat-loss-log-${getTodayStr()}.csv`, 'text/csv;charset=utf-8;');
     }
@@ -1062,10 +1345,12 @@
             state = {
               targets: parsed.targets,
               weights: parsed.weights || state.weights,
-              logs: parsed.logs
+              waists: parsed.waists || [],
+              logs: parsed.logs,
+              workouts: parsed.workouts || {}
             };
             saveState();
-            updateCountdown();
+            updateBodyMetrics();
             renderAll();
             alert('備份已成功還原！');
           }
