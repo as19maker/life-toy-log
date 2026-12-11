@@ -825,8 +825,8 @@
 
   <script>
     const KEYS = {
-      OPTIONS: 'meal_game_options_v2',
-      DAILY: 'meal_game_daily_v2',
+      OPTIONS: 'meal_game_options_v3',
+      DAILY: 'meal_game_daily_v3',
       STATS: 'meal_game_stats_v1',
       LOGS: 'meal_game_logs_v1',
       METRICS: 'meal_wheel_metrics_v1'
@@ -834,25 +834,28 @@
 
     const DEFAULT_OPTIONS = {
       lunch: [
-        { emoji: '🍗', short: '鹽麴雞腿', detail: '鹽麴去皮雞腿排＋蔬菜＋適量主食，穩住下午電量' },
-        { emoji: '🏪', short: '超商高蛋', detail: '雞胸／茶葉蛋＋無糖豆漿＋生菜或地瓜，快速不耗腦' },
-        { emoji: '🍱', short: '烤魚定食', detail: '烤鮭魚／鯖魚＋青菜＋半碗飯，高蛋白好消化' },
-        { emoji: '🥗', short: '嫩雞蔬菜', detail: '舒肥嫩雞＋烤菇類／櫛瓜＋少量澱粉' },
-        { emoji: '🐟', short: '燻鮭沙拉', detail: '煙燻鮭魚＋豆腐／蛋＋蔬菜＋半片酸種麵包' }
+        { emoji: '⏳', short: '午餐斷食', detail: '今天午餐直接斷食（只喝水、黑咖啡或無糖茶），省下決策與吃飯耗能' },
+        { emoji: '🏪', short: '超商蛋白組', detail: '內科超商快速組：雞胸／茶葉蛋＋無糖豆漿＋生菜或地瓜（不排隊）' },
+        { emoji: '🥗', short: '內科輕食盒', detail: '內科健康餐盒／沙拉＋蛋或雞肉，先吃肉菜再吃澱粉' },
+        { emoji: '🍱', short: '烤魚肉便當', detail: '內科外食便當選魚肉或去皮肉類＋青菜，飯量依當餐需求調整' },
+        { emoji: '🥛', short: '豆漿蛋輕食', detail: '無糖豆漿＋茶葉蛋／毛豆或地瓜，快速補蛋白不拖時間' }
       ],
       dinner: [
-        { emoji: '🍲', short: '味噌豆腐', detail: '味噌豆腐雞肉鍋（去皮、不喝湯），晚餐溫熱好消化' },
-        { emoji: '🐟', short: '煎魚青菜', detail: '煎魚排／煙燻鮭魚＋紫蘇油拌菜，晚上澱粉減量' },
-        { emoji: '🥦', short: '微波肉菜', detail: '微波肉片＋青菜／菇類＋微量調味，快速收工不油膩' },
-        { emoji: '🥚', short: '蛋豆蔬菜', detail: '蒸蛋／炒蛋＋板豆腐／黃豆乾＋大量蔬菜' },
-        { emoji: '🍜', short: '清湯少麵', detail: '清湯肉菜為主，麵食或澱粉留最後、份量減半' }
+        { emoji: '🌿', short: '微波菜紫蘇', detail: '微波青菜＋紫蘇油與味噌＋肉片或豆腐／豆皮，快速收工' },
+        { emoji: '🍗', short: '自選味雞腿', detail: '雞腿肉（去皮、調味方式自己決定：鹽麴／味噌／香草／乾煎皆可）＋蔬菜' },
+        { emoji: '🍲', short: '家常湯豆品', detail: '煮一鍋湯＋豆腐或豆皮＋肉片／魚肉／牛排，視情況搭飯、地瓜或好味小姐冬粉／牛蒡麵' },
+        { emoji: '🥗', short: '健康外食餐', detail: '買健康外食餐盒或輕食，先吃蛋白質與蔬菜，澱粉留最後' },
+        { emoji: '🍜', short: '好味麵湯鍋', detail: '好味小姐冬粉或牛蒡麵＋肉片／魚肉／豆腐／豆皮＋青菜煮湯' },
+        { emoji: '🥩', short: '肉排地瓜餐', detail: '牛排或魚肉／肉片＋微波青菜＋地瓜或飯／義大利麵（先吃肉菜）' }
       ],
       brunch: [
         { emoji: '🥖', short: '酸種早午', detail: '酸種麵包／歐包＋蛋與肉／魚＋手沖淺焙咖啡' },
         { emoji: '🍳', short: '蛋白早午', detail: '太陽蛋／炒蛋＋雞腿／鮭魚＋生菜＋黑咖啡' },
         { emoji: '☕', short: '輕食咖啡', detail: '鹹派或輕食三明治＋手沖單品（免排隊愛店）' },
         { emoji: '🧭', short: '休假探索', detail: '休假早午餐探索券（選一家不用排隊的咖啡或麵包店）' },
-        { emoji: '🧀', short: '歐包起司', detail: '歐包＋起司／煙燻鮭魚＋蔬菜，慢慢吃不趕時間' }
+        { emoji: '🧀', short: '歐包起司', detail: '歐包＋起司／煙燻鮭魚＋蔬菜，慢慢吃不趕時間' },
+        { emoji: '🍝', short: '義式清炒', detail: '蒜香橄欖油或番茄紅醬麵／燉飯＋肉或海鮮，先吃料再吃麵' },
+        { emoji: '🥗', short: '義式雞肉盤', detail: '義式沙拉或烤蔬菜＋雞腿／鮭魚，清爽高蛋白不厚重' }
       ],
       tips: [
         '微任務：前 5 分鐘只夾蛋白質與蔬菜，讓腸道先分泌天然 GLP-1。',
