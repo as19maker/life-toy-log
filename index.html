@@ -274,6 +274,93 @@
       filter: none;
     }
 
+    /* 犒賞自選與盲盒基金面板 */
+    .reward-menu {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reward-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .reward-option input[type="radio"] {
+      margin-top: 3px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--rare);
+      flex-shrink: 0;
+    }
+
+    .reward-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: #E9E5DB;
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-right: 4px;
+    }
+
+    .fund-bar {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #F3EFE6;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fund-info {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .fund-sub {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .fund-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .fund-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .fund-btn.add {
+      background: var(--sage);
+      color: #FFFFFF;
+      border-color: var(--sage);
+    }
+
     /* 體重與腰圍紀錄區塊 */
     .body-section {
       background: var(--surface);
@@ -551,16 +638,30 @@
         <div class="card-main" id="orderText"></div>
         <label class="check-line">
           <input type="checkbox" id="doneCheck" onchange="updateLock()" />
-          <span>已完成順序，解鎖小犒賞</span>
+          <span>已完成順序，解鎖本餐犒賞自選額度</span>
         </label>
       </div>
 
       <div class="card reward" id="rewardCard">
         <div class="card-head">
-          <span>STEP 3｜隨機小犒賞</span>
-          <span class="badge" id="rewardBadge"></span>
+          <span>STEP 3｜過關自選犒賞（任選 1 項）</span>
+          <span class="badge" id="rewardBadge">完成順序後解鎖</span>
         </div>
-        <div class="card-main blur-text" id="rewardText"></div>
+
+        <div class="blur-text" id="rewardWrap">
+          <div class="reward-menu" id="rewardMenu"></div>
+        </div>
+
+        <div class="fund-bar">
+          <div class="fund-info">
+            🎁 盲盒／樂高基金：<span id="fundAmount">0</span> 元
+            <span class="fund-sub">過關可存 +50 元（滿額直接買一盒）</span>
+          </div>
+          <div class="fund-btns">
+            <button class="fund-btn add" onclick="changeFund(50)">+50</button>
+            <button class="fund-btn" onclick="resetFund()">兌換歸零</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -599,7 +700,7 @@
     </section>
 
     <details class="manage">
-      <summary>編輯轉盤選項（本機儲存）</summary>
+      <summary>編輯轉盤選項與犒賞清單（本機儲存）</summary>
       <div class="manage-body">
         <div class="group">
           <span class="group-label">平日主餐（轉盤顯示短字＋圖示，轉到後顯示完整搭配）</span>
@@ -631,15 +732,27 @@
           <div class="chips" id="chipsWeekend"></div>
         </div>
 
+        <div class="group">
+          <span class="group-label">自訂過關犒賞選項</span>
+          <div class="add-stack">
+            <div class="add-row-top">
+              <input type="text" class="input-short" id="newRewardText" placeholder="例如：一顆可麗露 / 今晚不洗碗" />
+              <button onclick="addRewardOption()">新增</button>
+            </div>
+          </div>
+          <div class="chips" id="chipsRewards"></div>
+        </div>
+
         <button class="reset-all" onclick="resetOptions()">恢復預設選項</button>
       </div>
     </details>
   </div>
 
   <script>
-    const DATA_KEY = 'meal_wheel_data_v2';
-    const DAILY_KEY = 'meal_wheel_daily_v2';
+    const DATA_KEY = 'meal_wheel_data_v3';
+    const DAILY_KEY = 'meal_wheel_daily_v3';
     const METRIC_KEY = 'meal_wheel_metrics_v1';
+    const FUND_KEY = 'meal_wheel_fund_v1';
 
     const DEFAULT_OPTIONS = {
       weekday: [
@@ -665,31 +778,21 @@
         '蛋白質先吃滿 25g 再碰其他食物',
         '先吃半碗菜墊胃，延緩血糖上升'
       ],
-      rewards: {
-        common: [
-          '飯後一杯無糖氣泡水加檸檬',
-          '手沖一杯喜歡的淺中焙豆子',
-          '多吃一塊烤酸種麵包邊',
-          '今晚免洗碗／省力處理',
-          '看 15 分鐘單口喜劇徹底放空'
-        ],
-        rare: [
-          '20g 70%以上黑巧克力或無糖優格',
-          '加碼一份煙燻鮭魚或高品質豆腐',
-          '週末買一顆喜歡的歐包額度',
-          '今晚完全不看熱量與克數'
-        ],
-        legend: [
-          '【大獎】假日甜點預支券（半塊巴斯克或肉桂捲）',
-          '【大獎】外食自由券（一餐想吃什麼就吃什麼，只需先吃肉菜）'
-        ]
-      }
+      rewards: [
+        { tag: '非日常甜點', text: '一球義式冰淇淋、半塊司康或一顆可麗露' },
+        { tag: '精品可可', text: '一塊 75%～85% 黑巧克力或生巧克力（不秤重）' },
+        { tag: '省力豁免', text: '今晚家務全免券（碗盤明天再洗，直接進被窩躺平）' },
+        { tag: '免備餐券', text: '外送／外帶免備餐一次，省下處理食材力氣' },
+        { tag: '無罪追劇', text: '看一集《拜託了冰箱》、單口喜劇或動漫不設鬧鐘' },
+        { tag: '大獎額度', text: '完整一顆巴斯克／肉桂捲，或一頓純碳水爽餐（拉麵／烏龍麵）' }
+      ]
     };
 
     const SLICE_COLORS = ['#E8E4D8', '#D7DDD6', '#EFECE4', '#DFD7C8', '#D2D8D2', '#EAE3D5'];
 
     let options = JSON.parse(localStorage.getItem(DATA_KEY)) || JSON.parse(JSON.stringify(DEFAULT_OPTIONS));
     let metrics = JSON.parse(localStorage.getItem(METRIC_KEY)) || [];
+    let fund = parseInt(localStorage.getItem(FUND_KEY) || '0', 10);
     let mode = 'weekday';
     let angle = 0;
     let spinning = false;
@@ -729,6 +832,10 @@
       localStorage.setItem(METRIC_KEY, JSON.stringify(metrics));
     }
 
+    function saveFundStorage() {
+      localStorage.setItem(FUND_KEY, String(fund));
+    }
+
     function init() {
       const d = new Date();
       const day = d.getDay();
@@ -740,6 +847,8 @@
       loadDaily();
       syncTabs();
       renderChips();
+      renderRewardMenu();
+      renderFund();
       renderMetrics();
       drawWheel();
     }
@@ -787,7 +896,6 @@
         ctx.lineWidth = 4;
         ctx.stroke();
 
-        // 在扇形中線放置水平正向的 Emoji + 短標籤，閱讀完全不費力
         const item = list[i];
         const dist = r * 0.63;
         const tx = cx + Math.cos(mid) * dist;
@@ -862,39 +970,57 @@
       const orders = options.orders;
       document.getElementById('orderText').textContent = orders[Math.floor(Math.random() * orders.length)];
 
-      const roll = Math.random() * 100;
-      let tier = 'common';
-      let badge = mode === 'weekday' ? '普通 60%' : '普通 40%';
-
-      if (mode === 'weekday') {
-        if (roll >= 90) { tier = 'legend'; badge = '大獎 10%'; }
-        else if (roll >= 60) { tier = 'rare'; badge = '稀有 30%'; }
-      } else {
-        if (roll >= 80) { tier = 'legend'; badge = '假日大獎 20%'; }
-        else if (roll >= 40) { tier = 'rare'; badge = '假日稀有 40%'; }
-      }
-
-      const pool = options.rewards[tier];
-      const reward = pool[Math.floor(Math.random() * pool.length)];
-
-      const card = document.getElementById('rewardCard');
-      const badgeEl = document.getElementById('rewardBadge');
-      const textEl = document.getElementById('rewardText');
       const checkEl = document.getElementById('doneCheck');
-
-      card.className = 'card reward' + (tier === 'legend' ? ' legend' : '');
-      badgeEl.className = 'badge' + (tier === 'rare' ? ' rare' : tier === 'legend' ? ' legend' : '');
-      badgeEl.textContent = badge;
-      textEl.textContent = reward;
-
       checkEl.checked = false;
-      textEl.className = 'card-main blur-text';
+      updateLock();
+      renderRewardMenu();
+
       document.getElementById('cardsBox').classList.add('visible');
+    }
+
+    function renderRewardMenu() {
+      const menu = document.getElementById('rewardMenu');
+      menu.innerHTML = '';
+      options.rewards.forEach((item, idx) => {
+        const label = document.createElement('label');
+        label.className = 'reward-option';
+        label.innerHTML = `
+          <input type="radio" name="chosenReward" value="${idx}" />
+          <span><span class="reward-tag">${item.tag || '自選'}</span>${item.text}</span>
+        `;
+        menu.appendChild(label);
+      });
     }
 
     function updateLock() {
       const checked = document.getElementById('doneCheck').checked;
-      document.getElementById('rewardText').className = 'card-main ' + (checked ? 'clear-text' : 'blur-text');
+      const wrap = document.getElementById('rewardWrap');
+      const badge = document.getElementById('rewardBadge');
+      if (checked) {
+        wrap.className = 'clear-text';
+        badge.className = 'badge rare';
+        badge.textContent = '已解鎖・可任選一項';
+      } else {
+        wrap.className = 'blur-text';
+        badge.className = 'badge';
+        badge.textContent = '完成順序後解鎖';
+      }
+    }
+
+    function changeFund(amount) {
+      fund = Math.max(0, fund + amount);
+      saveFundStorage();
+      renderFund();
+    }
+
+    function resetFund() {
+      fund = 0;
+      saveFundStorage();
+      renderFund();
+    }
+
+    function renderFund() {
+      document.getElementById('fundAmount').textContent = fund;
     }
 
     function saveMetricLog() {
@@ -977,6 +1103,15 @@
           box.appendChild(el);
         });
       });
+
+      const rBox = document.getElementById('chipsRewards');
+      rBox.innerHTML = '';
+      options.rewards.forEach((item, idx) => {
+        const el = document.createElement('span');
+        el.className = 'chip';
+        el.innerHTML = `${item.text}<button onclick="removeRewardOption(${idx})">×</button>`;
+        rBox.appendChild(el);
+      });
     }
 
     function addOption(m) {
@@ -1007,10 +1142,30 @@
       if (mode === m) drawWheel();
     }
 
+    function addRewardOption() {
+      const input = document.getElementById('newRewardText');
+      const val = input.value.trim();
+      if (!val) return;
+      options.rewards.push({ tag: '自訂', text: val });
+      input.value = '';
+      saveOptions();
+      renderChips();
+      renderRewardMenu();
+    }
+
+    function removeRewardOption(idx) {
+      if (options.rewards.length <= 1) return;
+      options.rewards.splice(idx, 1);
+      saveOptions();
+      renderChips();
+      renderRewardMenu();
+    }
+
     function resetOptions() {
       options = JSON.parse(JSON.stringify(DEFAULT_OPTIONS));
       saveOptions();
       renderChips();
+      renderRewardMenu();
       drawWheel();
     }
 
