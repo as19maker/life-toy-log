@@ -10,14 +10,14 @@
     :root {
       --bg: #F7F6F2;
       --surface: #FFFFFF;
-      --text: #2A2A28;
-      --muted: #6C6B66;
-      --line: #E5E1D8;
-      --sage: #59695B;
-      --sage-dark: #445246;
-      --wood: #B49674;
-      --rare: #486880;
-      --legend: #A55943;
+      --text: #1F1F1D;
+      --muted: #55544F;
+      --line: #DFDBD0;
+      --sage: #4E5E50;
+      --sage-dark: #3C4A3E;
+      --wood: #9E7E5B;
+      --rare: #3D5C73;
+      --legend: #944B37;
     }
 
     * {
@@ -27,11 +27,12 @@
 
     body {
       margin: 0;
-      padding: 16px 14px 56px;
+      padding: 16px 14px 64px;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      line-height: 1.5;
+      font-size: 16px;
+      line-height: 1.55;
       display: flex;
       justify-content: center;
     }
@@ -50,25 +51,26 @@
 
     .title {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1.25rem;
       font-weight: 700;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
     }
 
     .date-pill {
-      font-size: 0.78rem;
+      font-size: 0.88rem;
+      font-weight: 600;
       color: var(--muted);
-      background: #ECE8DF;
-      padding: 4px 10px;
+      background: #E9E5DB;
+      padding: 5px 11px;
       border-radius: 999px;
     }
 
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      background: #E8E4DA;
-      padding: 4px;
+      gap: 6px;
+      background: #E6E2D7;
+      padding: 5px;
       border-radius: 12px;
       margin-bottom: 16px;
     }
@@ -77,17 +79,17 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 9px 8px;
+      padding: 10px 8px;
       border-radius: 9px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.94rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
     .tab-btn.active {
       background: var(--surface);
       color: var(--text);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
     }
 
     .wheel-panel {
@@ -101,8 +103,8 @@
 
     .wheel-box {
       position: relative;
-      width: 260px;
-      height: 260px;
+      width: 280px;
+      height: 280px;
       margin: 0 auto 18px;
     }
 
@@ -113,15 +115,15 @@
       transform: translateX(-50%);
       width: 0;
       height: 0;
-      border-left: 12px solid transparent;
-      border-right: 12px solid transparent;
-      border-top: 22px solid var(--text);
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 24px solid var(--text);
       z-index: 4;
     }
 
     canvas#wheel {
-      width: 260px;
-      height: 260px;
+      width: 280px;
+      height: 280px;
       display: block;
       border-radius: 50%;
     }
@@ -137,8 +139,8 @@
       border-radius: 12px;
       background: var(--sage);
       color: #FFFFFF;
-      padding: 13px 16px;
-      font-size: 0.98rem;
+      padding: 14px 16px;
+      font-size: 1.02rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -148,7 +150,7 @@
     }
 
     .spin-btn:disabled {
-      background: #B6B3AA;
+      background: #B4B0A6;
       cursor: not-allowed;
     }
 
@@ -156,11 +158,11 @@
       flex: 1;
       border: 1px solid var(--line);
       border-radius: 12px;
-      background: #F2EFE7;
+      background: #EFECE3;
       color: var(--text);
-      padding: 13px 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      padding: 14px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -183,9 +185,9 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-left: 5px solid var(--sage);
+      border-left: 6px solid var(--sage);
       border-radius: 14px;
-      padding: 14px 16px;
+      padding: 15px 16px;
     }
 
     .card.order {
@@ -205,56 +207,65 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.75rem;
+      font-size: 0.85rem;
       font-weight: 700;
       color: var(--muted);
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
 
     .badge {
-      font-size: 0.72rem;
-      padding: 2px 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: #EFECE3;
+      background: #ECE8DF;
       color: var(--text);
     }
 
     .badge.rare {
-      background: #E4EDF3;
+      background: #DFECF5;
       color: var(--rare);
     }
 
     .badge.legend {
-      background: #F5E6E1;
+      background: #F6E4DE;
       color: var(--legend);
     }
 
     .card-main {
-      font-size: 1.04rem;
+      font-size: 1.15rem;
       font-weight: 700;
       color: var(--text);
     }
 
+    .card-desc {
+      margin-top: 6px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
     .check-line {
-      margin-top: 10px;
-      padding-top: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
       border-top: 1px dashed var(--line);
       display: flex;
       align-items: center;
-      gap: 9px;
-      font-size: 0.88rem;
+      gap: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
     .check-line input {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       accent-color: var(--sage);
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .blur-text {
-      filter: blur(5px);
+      filter: blur(6px);
       user-select: none;
       transition: filter 0.2s ease;
     }
@@ -263,16 +274,139 @@
       filter: none;
     }
 
+    /* 體重與腰圍紀錄區塊 */
+    .body-section {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .latest-summary {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--sage);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .field input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .save-metric-btn {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      background: var(--text);
+      color: #FFFFFF;
+      padding: 11px 14px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .history-list {
+      margin-top: 14px;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+    }
+
+    .history-date {
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 8px;
+    }
+
+    .history-vals {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .del-log-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .empty-hint {
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    /* 選項編輯抽屜 */
     details.manage {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 14px;
     }
 
     details.manage summary {
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.94rem;
+      font-weight: 700;
       color: var(--muted);
       cursor: pointer;
       list-style: none;
@@ -283,84 +417,101 @@
     }
 
     .manage-body {
-      margin-top: 12px;
-      padding-top: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
       border-top: 1px solid var(--line);
     }
 
     .group {
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .group-label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.88rem;
       font-weight: 700;
       color: var(--muted);
       margin-bottom: 6px;
     }
 
-    .add-box {
+    .add-stack {
       display: flex;
+      flex-direction: column;
       gap: 6px;
       margin-bottom: 8px;
     }
 
-    .add-box input {
-      flex: 1;
+    .add-row-top {
+      display: flex;
+      gap: 6px;
+    }
+
+    .add-stack input {
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.86rem;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.92rem;
       background: var(--bg);
       color: var(--text);
     }
 
-    .add-box button {
+    .input-emoji {
+      width: 64px;
+      text-align: center;
+    }
+
+    .input-short {
+      flex: 1;
+    }
+
+    .add-stack button {
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       background: var(--text);
       color: #FFFFFF;
-      padding: 8px 12px;
-      font-size: 0.84rem;
-      font-weight: 600;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
     .chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 7px;
     }
 
     .chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #F2EFE7;
+      background: #F1EEE5;
       border: 1px solid var(--line);
       border-radius: 8px;
-      padding: 4px 9px;
-      font-size: 0.8rem;
+      padding: 5px 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
     }
 
     .chip button {
       border: none;
       background: transparent;
       color: var(--muted);
+      font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      padding: 0;
+      padding: 0 2px;
     }
 
     .reset-all {
       width: 100%;
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 9px;
       background: transparent;
       color: var(--muted);
-      padding: 8px;
-      font-size: 0.78rem;
+      padding: 9px;
+      font-size: 0.88rem;
+      font-weight: 700;
       cursor: pointer;
     }
   </style>
@@ -373,14 +524,14 @@
     </div>
 
     <div class="tabs">
-      <button class="tab-btn" id="tabWeekday" onclick="switchMode('weekday')">平日模式（低耗能高蛋白）</button>
-      <button class="tab-btn" id="tabWeekend" onclick="switchMode('weekend')">假日模式（適度放寬）</button>
+      <button class="tab-btn" id="tabWeekday" onclick="switchMode('weekday')">平日｜低耗能高蛋白</button>
+      <button class="tab-btn" id="tabWeekend" onclick="switchMode('weekend')">假日｜適度放寬</button>
     </div>
 
     <div class="wheel-panel">
       <div class="wheel-box">
         <div class="pointer"></div>
-        <canvas id="wheel" width="520" height="520"></canvas>
+        <canvas id="wheel" width="560" height="560"></canvas>
       </div>
       <div class="action-row">
         <button class="spin-btn" id="spinBtn" onclick="startSpin(false)">轉盤決定</button>
@@ -391,7 +542,8 @@
     <div class="cards" id="cardsBox">
       <div class="card">
         <div class="card-head">STEP 1｜今日主餐</div>
-        <div class="card-main" id="mealText"></div>
+        <div class="card-main" id="mealTitle"></div>
+        <div class="card-desc" id="mealDetail"></div>
       </div>
 
       <div class="card order">
@@ -412,23 +564,69 @@
       </div>
     </div>
 
+    <!-- 體重與腰圍紀錄區塊 -->
+    <section class="body-section">
+      <div class="section-header">
+        <h2 class="section-title">體重與腰圍紀錄</h2>
+        <span class="latest-summary" id="latestSummary">尚無紀錄</span>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="field">
+          <label for="metricDate">日期</label>
+          <input type="date" id="metricDate" />
+        </div>
+        <div class="field">
+          <label for="metricWeight">體重 (kg)</label>
+          <input type="number" id="metricWeight" step="0.1" min="30" max="200" placeholder="例如 73.5" />
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="field">
+          <label for="metricWaist">腰圍 (cm)</label>
+          <input type="number" id="metricWaist" step="0.1" min="40" max="150" placeholder="例如 75.0" />
+        </div>
+        <div class="field">
+          <label for="metricNote">備註（選填）</label>
+          <input type="text" id="metricNote" placeholder="例如 經前水腫 / 晨起" />
+        </div>
+      </div>
+
+      <button class="save-metric-btn" onclick="saveMetricLog()">儲存這筆紀錄</button>
+
+      <div class="history-list" id="historyList"></div>
+    </section>
+
     <details class="manage">
       <summary>編輯轉盤選項（本機儲存）</summary>
       <div class="manage-body">
         <div class="group">
-          <span class="group-label">平日主餐</span>
-          <div class="add-box">
-            <input type="text" id="newWeekday" placeholder="新增平日主餐" />
-            <button onclick="addOption('weekday')">新增</button>
+          <span class="group-label">平日主餐（轉盤顯示短字＋圖示，轉到後顯示完整搭配）</span>
+          <div class="add-stack">
+            <div class="add-row-top">
+              <input type="text" class="input-emoji" id="emojiWeekday" placeholder="🍗" maxlength="4" />
+              <input type="text" class="input-short" id="shortWeekday" placeholder="短標籤（如：鹽麴雞）" maxlength="6" />
+            </div>
+            <div class="add-row-top">
+              <input type="text" class="input-short" id="detailWeekday" placeholder="完整搭配說明（如：鹽麴雞腿排＋紫蘇油拌菜）" />
+              <button onclick="addOption('weekday')">新增</button>
+            </div>
           </div>
           <div class="chips" id="chipsWeekday"></div>
         </div>
 
         <div class="group">
           <span class="group-label">假日主餐</span>
-          <div class="add-box">
-            <input type="text" id="newWeekend" placeholder="新增假日主餐" />
-            <button onclick="addOption('weekend')">新增</button>
+          <div class="add-stack">
+            <div class="add-row-top">
+              <input type="text" class="input-emoji" id="emojiWeekend" placeholder="🥖" maxlength="4" />
+              <input type="text" class="input-short" id="shortWeekend" placeholder="短標籤（如：酸種麵包）" maxlength="6" />
+            </div>
+            <div class="add-row-top">
+              <input type="text" class="input-short" id="detailWeekend" placeholder="完整搭配說明（如：酸種麵包／歐包＋手沖咖啡）" />
+              <button onclick="addOption('weekend')">新增</button>
+            </div>
           </div>
           <div class="chips" id="chipsWeekend"></div>
         </div>
@@ -439,50 +637,51 @@
   </div>
 
   <script>
-    const DATA_KEY = 'meal_wheel_data_v1';
-    const DAILY_KEY = 'meal_wheel_daily_v1';
+    const DATA_KEY = 'meal_wheel_data_v2';
+    const DAILY_KEY = 'meal_wheel_daily_v2';
+    const METRIC_KEY = 'meal_wheel_metrics_v1';
 
     const DEFAULT_OPTIONS = {
       weekday: [
-        '鹽麴雞腿排＋紫蘇油拌菜',
-        '煙燻鮭魚＋酸種麵包＋無糖豆漿',
-        '味噌豆腐雞肉鍋（去皮、不喝湯）',
-        '舒肥雞胸＋烤菇類＋地瓜',
-        '超商高蛋白組（雞胸＋蛋＋豆漿＋菜）',
-        '煎魚＋燙青菜（晚餐不吃澱粉）'
+        { emoji: '🍗', short: '鹽麴雞', detail: '鹽麴雞腿排＋紫蘇油拌菜' },
+        { emoji: '🐟', short: '燻鮭酸種', detail: '煙燻鮭魚＋酸種麵包＋無糖豆漿' },
+        { emoji: '🍲', short: '味噌鍋', detail: '味噌豆腐雞肉鍋（去皮、不喝湯）' },
+        { emoji: '🍠', short: '雞胸地瓜', detail: '舒肥雞胸＋烤菇類＋地瓜' },
+        { emoji: '🏪', short: '超商組合', detail: '超商高蛋白組（雞胸＋茶葉蛋＋無糖豆漿＋生菜）' },
+        { emoji: '🐟', short: '煎魚青菜', detail: '煎鮭魚／鯖魚＋燙青菜（晚餐不吃澱粉）' }
       ],
       weekend: [
-        '酸種麵包／歐包＋手沖咖啡',
-        '日式定食（烤魚或去皮雞腿）',
-        '涮涮鍋（多菜多肉＋少量主食）',
-        '早午餐拼盤（蛋＋肉/魚＋生菜）',
-        '自由探索（免排隊愛店）',
-        '輕食咖啡廳（鹹派或三明治＋手沖）'
+        { emoji: '🥖', short: '酸種手沖', detail: '酸種麵包／歐包＋手沖淺焙咖啡' },
+        { emoji: '🍱', short: '日式定食', detail: '日式定食（烤魚或去皮雞腿＋味噌湯）' },
+        { emoji: '🍲', short: '涮涮鍋', detail: '涮涮鍋（多菜多肉＋少量主食）' },
+        { emoji: '🍳', short: '早午餐', detail: '早午餐拼盤（太陽蛋＋雞肉／鮭魚＋生菜）' },
+        { emoji: '🧭', short: '自由探索', detail: '自由探索券（選一家不用排隊的愛店）' },
+        { emoji: '☕', short: '輕食咖啡', detail: '輕食咖啡廳（鹹派或三明治＋手沖單品）' }
       ],
       orders: [
-        '先喝 300ml 水再吃第一口',
-        '前 5 分鐘只吃蛋白質與菜，澱粉最後',
-        '每口咬 15 下，放下筷子再夾下一口',
-        '先吃滿一份蛋白質再碰其他食物',
-        '先吃半碗菜墊胃再吃主食'
+        '先喝 300ml 溫水再吃第一口',
+        '前 5 分鐘只吃蛋白質與菜，澱粉留最後',
+        '每口咬滿 15 下，放下筷子再夾下一口',
+        '蛋白質先吃滿 25g 再碰其他食物',
+        '先吃半碗菜墊胃，延緩血糖上升'
       ],
       rewards: {
         common: [
           '飯後一杯無糖氣泡水加檸檬',
-          '手沖一杯喜歡的豆子',
+          '手沖一杯喜歡的淺中焙豆子',
           '多吃一塊烤酸種麵包邊',
           '今晚免洗碗／省力處理',
-          '看 15 分鐘單口喜劇放空'
+          '看 15 分鐘單口喜劇徹底放空'
         ],
         rare: [
-          '20g 黑巧克力或無糖優格',
-          '加碼一份煙燻鮭魚或豆腐',
-          '週末買一顆喜歡的麵包額度',
-          '今晚不看熱量與克數'
+          '20g 70%以上黑巧克力或無糖優格',
+          '加碼一份煙燻鮭魚或高品質豆腐',
+          '週末買一顆喜歡的歐包額度',
+          '今晚完全不看熱量與克數'
         ],
         legend: [
-          '【大獎】假日甜點預支券',
-          '【大獎】外食自由券（先吃肉菜即可）'
+          '【大獎】假日甜點預支券（半塊巴斯克或肉桂捲）',
+          '【大獎】外食自由券（一餐想吃什麼就吃什麼，只需先吃肉菜）'
         ]
       }
     };
@@ -490,6 +689,7 @@
     const SLICE_COLORS = ['#E8E4D8', '#D7DDD6', '#EFECE4', '#DFD7C8', '#D2D8D2', '#EAE3D5'];
 
     let options = JSON.parse(localStorage.getItem(DATA_KEY)) || JSON.parse(JSON.stringify(DEFAULT_OPTIONS));
+    let metrics = JSON.parse(localStorage.getItem(METRIC_KEY)) || [];
     let mode = 'weekday';
     let angle = 0;
     let spinning = false;
@@ -497,6 +697,11 @@
     function todayKey() {
       const d = new Date();
       return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
+    function todayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     let daily = { date: todayKey(), rerolls: 1, spun: false };
@@ -520,15 +725,22 @@
       localStorage.setItem(DATA_KEY, JSON.stringify(options));
     }
 
+    function saveMetricsStorage() {
+      localStorage.setItem(METRIC_KEY, JSON.stringify(metrics));
+    }
+
     function init() {
       const d = new Date();
       const day = d.getDay();
       const names = ['日', '一', '二', '三', '四', '五', '六'];
       document.getElementById('datePill').textContent = `${d.getMonth() + 1}/${d.getDate()}（週${names[day]}）`;
+      document.getElementById('metricDate').value = todayIso();
+
       mode = (day === 0 || day === 6) ? 'weekend' : 'weekday';
       loadDaily();
       syncTabs();
       renderChips();
+      renderMetrics();
       drawWheel();
     }
 
@@ -562,6 +774,8 @@
       const step = (Math.PI * 2) / n;
       for (let i = 0; i < n; i++) {
         const start = angle + i * step;
+        const mid = start + step / 2;
+
         ctx.beginPath();
         ctx.fillStyle = SLICE_COLORS[i % SLICE_COLORS.length];
         ctx.moveTo(cx, cy);
@@ -570,26 +784,34 @@
         ctx.fill();
 
         ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 4;
         ctx.stroke();
 
+        // 在扇形中線放置水平正向的 Emoji + 短標籤，閱讀完全不費力
+        const item = list[i];
+        const dist = r * 0.63;
+        const tx = cx + Math.cos(mid) * dist;
+        const ty = cy + Math.sin(mid) * dist;
+
         ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(start + step / 2);
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#2A2A28';
-        ctx.font = 'bold 20px "Noto Sans TC", sans-serif';
-        const label = list[i].length > 9 ? list[i].slice(0, 9) + '…' : list[i];
-        ctx.fillText(label, r - 24, 7);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        ctx.font = '42px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        ctx.fillText(item.emoji || '🍽️', tx, ty - 18);
+
+        ctx.fillStyle = '#1F1F1D';
+        ctx.font = 'bold 24px "Noto Sans TC", sans-serif';
+        ctx.fillText(item.short, tx, ty + 22);
         ctx.restore();
       }
 
       ctx.beginPath();
-      ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 34, 0, Math.PI * 2);
       ctx.fillStyle = '#FFFFFF';
       ctx.fill();
-      ctx.strokeStyle = '#E5E1D8';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#DFDBD0';
+      ctx.lineWidth = 4;
       ctx.stroke();
     }
 
@@ -633,8 +855,9 @@
       requestAnimationFrame(frame);
     }
 
-    function renderResult(meal) {
-      document.getElementById('mealText').textContent = meal;
+    function renderResult(mealObj) {
+      document.getElementById('mealTitle').textContent = `${mealObj.emoji || '🍽️'} ${mealObj.short}`;
+      document.getElementById('mealDetail').textContent = mealObj.detail || mealObj.short;
 
       const orders = options.orders;
       document.getElementById('orderText').textContent = orders[Math.floor(Math.random() * orders.length)];
@@ -674,6 +897,74 @@
       document.getElementById('rewardText').className = 'card-main ' + (checked ? 'clear-text' : 'blur-text');
     }
 
+    function saveMetricLog() {
+      const dateVal = document.getElementById('metricDate').value || todayIso();
+      const weightVal = parseFloat(document.getElementById('metricWeight').value);
+      const waistVal = parseFloat(document.getElementById('metricWaist').value);
+      const noteVal = document.getElementById('metricNote').value.trim();
+
+      if (isNaN(weightVal) && isNaN(waistVal)) return;
+
+      metrics.unshift({
+        id: Date.now(),
+        date: dateVal,
+        weight: isNaN(weightVal) ? null : weightVal.toFixed(1),
+        waist: isNaN(waistVal) ? null : waistVal.toFixed(1),
+        note: noteVal
+      });
+
+      metrics.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      saveMetricsStorage();
+
+      document.getElementById('metricWeight').value = '';
+      document.getElementById('metricWaist').value = '';
+      document.getElementById('metricNote').value = '';
+      renderMetrics();
+    }
+
+    function deleteMetricLog(id) {
+      metrics = metrics.filter(item => item.id !== id);
+      saveMetricsStorage();
+      renderMetrics();
+    }
+
+    function renderMetrics() {
+      const summaryEl = document.getElementById('latestSummary');
+      const listEl = document.getElementById('historyList');
+
+      if (!metrics.length) {
+        summaryEl.textContent = '尚無紀錄';
+        listEl.innerHTML = '<div class="empty-hint">輸入體重或腰圍後按儲存，紀錄會留在這台裝置中。</div>';
+        return;
+      }
+
+      const latest = metrics[0];
+      const parts = [];
+      if (latest.weight !== null) parts.push(`${latest.weight} kg`);
+      if (latest.waist !== null) parts.push(`腰 ${latest.waist} cm`);
+      summaryEl.textContent = `最新：${parts.join(' / ')}`;
+
+      listEl.innerHTML = '';
+      metrics.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'history-item';
+
+        const metricText = [];
+        if (item.weight !== null) metricText.push(`${item.weight} kg`);
+        if (item.waist !== null) metricText.push(`腰圍 ${item.waist} cm`);
+        if (item.note) metricText.push(`（${item.note}）`);
+
+        row.innerHTML = `
+          <div>
+            <span class="history-date">${item.date.slice(5)}</span>
+            <span class="history-vals">${metricText.join(' ')}</span>
+          </div>
+          <button class="del-log-btn" onclick="deleteMetricLog(${item.id})" title="刪除">×</button>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
     function renderChips() {
       ['weekday', 'weekend'].forEach(m => {
         const box = document.getElementById(m === 'weekday' ? 'chipsWeekday' : 'chipsWeekend');
@@ -681,18 +972,28 @@
         options[m].forEach((item, idx) => {
           const el = document.createElement('span');
           el.className = 'chip';
-          el.innerHTML = `${item}<button onclick="removeOption('${m}', ${idx})">×</button>`;
-          container = box.appendChild(el);
+          el.title = item.detail || '';
+          el.innerHTML = `${item.emoji || '🍽️'} ${item.short}<button onclick="removeOption('${m}', ${idx})">×</button>`;
+          box.appendChild(el);
         });
       });
     }
 
     function addOption(m) {
-      const input = document.getElementById(m === 'weekday' ? 'newWeekday' : 'newWeekend');
-      const val = input.value.trim();
-      if (!val) return;
-      options[m].push(val);
-      input.value = '';
+      const emojiInput = document.getElementById(m === 'weekday' ? 'emojiWeekday' : 'emojiWeekend');
+      const shortInput = document.getElementById(m === 'weekday' ? 'shortWeekday' : 'shortWeekend');
+      const detailInput = document.getElementById(m === 'weekday' ? 'detailWeekday' : 'detailWeekend');
+
+      const emojiVal = emojiInput.value.trim() || '🍽️';
+      const shortVal = shortInput.value.trim();
+      const detailVal = detailInput.value.trim() || shortVal;
+
+      if (!shortVal) return;
+
+      options[m].push({ emoji: emojiVal, short: shortVal, detail: detailVal });
+      emojiInput.value = '';
+      shortInput.value = '';
+      detailInput.value = '';
       saveOptions();
       renderChips();
       if (mode === m) drawWheel();
