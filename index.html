@@ -76,7 +76,7 @@
       color: var(--sage);
     }
 
-    /* 主分頁導覽：隔離「餐桌遊戲」與「身體數據/設定」 */
+    /* 主分頁導覽 */
     .nav-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -112,41 +112,75 @@
       display: block;
     }
 
-    /* 平日 / 假日模式微切換 */
-    .mode-pill-row {
+    /* 日期與餐別列 */
+    .context-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .context-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
       padding: 0 2px;
     }
 
     .today-tag {
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       font-weight: 700;
       color: var(--muted);
     }
 
-    .mode-toggle {
+    .daytype-toggle {
       display: inline-flex;
       background: #EAE6DC;
       border-radius: 999px;
       padding: 3px;
     }
 
-    .mode-chip {
+    .daytype-chip {
       border: none;
       background: transparent;
       color: var(--muted);
       font-size: 0.82rem;
       font-weight: 700;
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
       cursor: pointer;
     }
 
-    .mode-chip.active {
+    .daytype-chip.active {
       background: var(--text);
+      color: #FFFFFF;
+    }
+
+    /* 餐別三段切換：午 / 晚 / 休假或早午餐 */
+    .meal-slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 5px;
+      border-radius: 13px;
+    }
+
+    .slot-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.25;
+    }
+
+    .slot-btn.active {
+      background: var(--sage);
       color: #FFFFFF;
     }
 
@@ -285,7 +319,6 @@
       color: var(--muted);
     }
 
-    /* 視覺化進食順序路徑 */
     .order-steps {
       display: flex;
       align-items: center;
@@ -317,7 +350,6 @@
       font-weight: 800;
     }
 
-    /* 破關開箱按鈕 */
     .open-chest-btn {
       width: 100%;
       margin-top: 12px;
@@ -518,7 +550,6 @@
       padding: 10px 0;
     }
 
-    /* 菜單編輯 */
     .add-stack {
       display: flex;
       flex-direction: column;
@@ -585,7 +616,7 @@
 </head>
 <body>
   <div class="app">
-    <!-- 頂部遊戲狀態 HUD（無任何體重焦慮數字） -->
+    <!-- 頂部遊戲狀態 HUD -->
     <div class="hud-bar">
       <div class="hud-item">
         <span class="hud-label">🔥 順序連勝</span>
@@ -601,19 +632,28 @@
       </div>
     </div>
 
-    <!-- 主分頁切換：隔離遊戲區與身體數據 -->
+    <!-- 主分頁切換 -->
     <div class="nav-tabs">
       <button class="nav-btn active" id="navGame" onclick="switchView('game')">🎯 今日餐桌遊戲</button>
       <button class="nav-btn" id="navBody" onclick="switchView('body')">📊 紀錄與菜單設定</button>
     </div>
 
-    <!-- 分頁一：今日餐桌遊戲（首屏零壓力） -->
+    <!-- 分頁一：今日餐桌遊戲 -->
     <div class="view-panel active" id="viewGame">
-      <div class="mode-pill-row">
-        <span class="today-tag" id="dateLabel"></span>
-        <div class="mode-toggle">
-          <button class="mode-chip" id="modeWeekday" onclick="setMode('weekday')">平日高蛋白</button>
-          <button class="mode-chip" id="modeWeekend" onclick="setMode('weekend')">假日放寬</button>
+      <div class="context-bar">
+        <div class="context-top">
+          <span class="today-tag" id="dateLabel"></span>
+          <div class="daytype-toggle">
+            <button class="daytype-chip" id="dayWeekday" onclick="setDayType('weekday')">平日模式</button>
+            <button class="daytype-chip" id="dayWeekend" onclick="setDayType('weekend')">假日模式</button>
+          </div>
+        </div>
+
+        <!-- 餐別選擇：午餐 / 晚餐 / 休假早午餐（依目前時段自動預設，可手動切） -->
+        <div class="meal-slots">
+          <button class="slot-btn" id="slotLunch" onclick="setMealSlot('lunch')">☀️ 午餐<br><span style="font-size:0.74rem; opacity:0.85;">高蛋白續航</span></button>
+          <button class="slot-btn" id="slotDinner" onclick="setMealSlot('dinner')">🌙 晚餐<br><span style="font-size:0.74rem; opacity:0.85;">無咖啡因修復</span></button>
+          <button class="slot-btn" id="slotBrunch" onclick="setMealSlot('brunch')">🥐 休假早午餐<br><span style="font-size:0.74rem; opacity:0.85;">咖啡／麵包放寬</span></button>
         </div>
       </div>
 
@@ -623,7 +663,7 @@
           <canvas id="wheel" width="552" height="552"></canvas>
         </div>
         <div class="btn-row">
-          <button class="btn-spin" id="spinBtn" onclick="spin(false)">轉出今日主餐</button>
+          <button class="btn-spin" id="spinBtn" onclick="spin(false)">轉出本餐主餐</button>
           <button class="btn-reroll" id="rerollBtn" onclick="spin(true)" disabled>重抽 (1)</button>
         </div>
       </div>
@@ -632,8 +672,8 @@
         <!-- Step 1: 主餐指令 -->
         <div class="q-card">
           <div class="q-step">
-            <span>STEP 1｜今日主餐決定</span>
-            <span id="mealModeTag">平日池</span>
+            <span>STEP 1｜本餐主餐決定</span>
+            <span id="mealPoolTag">晚餐池</span>
           </div>
           <div class="q-title" id="mealTitle"></div>
           <div class="q-desc" id="mealDetail"></div>
@@ -661,13 +701,13 @@
         <!-- Step 3: 破關後才現場開獎的盲盒 -->
         <div class="q-card chest" id="chestCard">
           <div class="q-step">
-            <span>STEP 3｜本餐盲盒獎勵</span>
+            <span>STEP 3｜本餐盲盒獎勵（已過濾晚餐咖啡因）</span>
             <span class="rarity-pill" id="rarityBadge">未開啟</span>
           </div>
 
           <div class="mystery-box" id="mysteryState">
             <span class="mystery-icon">🎁</span>
-            <div class="mystery-hint">完成上方進食順序後點擊開箱（連勝越高、大獎機率越高）</div>
+            <div class="mystery-hint">完成上方進食順序後點擊開箱（晚餐時段自動排除手沖咖啡）</div>
           </div>
 
           <div class="loot-reveal" id="lootState">
@@ -680,7 +720,7 @@
 
     <!-- 分頁二：身體數據、轉盤紀錄與菜單設定 -->
     <div class="view-panel" id="viewBody">
-      <!-- 1. 體重與腰圍紀錄（完全獨立於吃飯畫面之外） -->
+      <!-- 1. 體重與腰圍紀錄 -->
       <section class="panel-box">
         <div class="panel-head">
           <h2 class="panel-title">體重與腰圍紀錄</h2>
@@ -734,67 +774,85 @@
         <div class="log-list" id="spinLogList"></div>
       </section>
 
-      <!-- 3. 自訂轉盤主餐 -->
+      <!-- 3. 自訂餐別菜單 -->
       <section class="panel-box">
         <div class="panel-head">
-          <h2 class="panel-title">編輯轉盤選項</h2>
+          <h2 class="panel-title">編輯餐別選項</h2>
           <button class="small-btn" onclick="resetAllOptions()">恢復預設</button>
         </div>
 
-        <div style="font-size:0.86rem; font-weight:700; color:var(--muted); margin-bottom:6px;">平日高蛋白選項</div>
+        <div style="font-size:0.86rem; font-weight:700; color:var(--muted); margin-bottom:6px;">午餐池（☀️ 平日／工作日中午）</div>
         <div class="add-stack">
           <div class="add-line">
-            <input type="text" class="in-emoji" id="emWeekday" placeholder="🍗" maxlength="4" />
-            <input type="text" class="in-flex" id="shWeekday" placeholder="短標籤（如：鹽麴雞）" maxlength="6" />
+            <input type="text" class="in-emoji" id="emLunch" placeholder="🍗" maxlength="4" />
+            <input type="text" class="in-flex" id="shLunch" placeholder="短標籤（如：鹽麴雞）" maxlength="6" />
           </div>
           <div class="add-line">
-            <input type="text" class="in-flex" id="deWeekday" placeholder="完整說明（如：鹽麴雞腿排＋紫蘇油拌菜）" />
-            <button onclick="addMealOption('weekday')">新增</button>
+            <input type="text" class="in-flex" id="deLunch" placeholder="完整說明（如：鹽麴雞腿排＋蔬菜＋半碗主食）" />
+            <button onclick="addMealOption('lunch')">新增</button>
           </div>
         </div>
-        <div class="chips" id="chipsWeekday"></div>
+        <div class="chips" id="chipsLunch"></div>
 
-        <div style="font-size:0.86rem; font-weight:700; color:var(--muted); margin-bottom:6px;">假日放寬選項</div>
+        <div style="font-size:0.86rem; font-weight:700; color:var(--muted); margin-bottom:6px;">晚餐池（🌙 晚上低負擔抗發炎）</div>
         <div class="add-stack">
           <div class="add-line">
-            <input type="text" class="in-emoji" id="emWeekend" placeholder="🥖" maxlength="4" />
-            <input type="text" class="in-flex" id="shWeekend" placeholder="短標籤（如：酸種手沖）" maxlength="6" />
+            <input type="text" class="in-emoji" id="emDinner" placeholder="🍲" maxlength="4" />
+            <input type="text" class="in-flex" id="shDinner" placeholder="短標籤（如：味噌鍋）" maxlength="6" />
           </div>
           <div class="add-line">
-            <input type="text" class="in-flex" id="deWeekend" placeholder="完整說明（如：酸種麵包／歐包＋手沖淺焙咖啡）" />
-            <button onclick="addMealOption('weekend')">新增</button>
+            <input type="text" class="in-flex" id="deDinner" placeholder="完整說明（如：味噌豆腐雞肉鍋，去皮、少澱粉）" />
+            <button onclick="addMealOption('dinner')">新增</button>
           </div>
         </div>
-        <div class="chips" id="chipsWeekend"></div>
+        <div class="chips" id="chipsDinner"></div>
+
+        <div style="font-size:0.86rem; font-weight:700; color:var(--muted); margin-bottom:6px;">休假早午餐池（🥐 週末／休假白天）</div>
+        <div class="add-stack">
+          <div class="add-line">
+            <input type="text" class="in-emoji" id="emBrunch" placeholder="🥖" maxlength="4" />
+            <input type="text" class="in-flex" id="shBrunch" placeholder="短標籤（如：酸種早午）" maxlength="6" />
+          </div>
+          <div class="add-line">
+            <input type="text" class="in-flex" id="deBrunch" placeholder="完整說明（如：酸種麵包＋蛋與肉／魚＋手沖咖啡）" />
+            <button onclick="addMealOption('brunch')">新增</button>
+          </div>
+        </div>
+        <div class="chips" id="chipsBrunch"></div>
       </section>
     </div>
   </div>
 
   <script>
     const KEYS = {
-      OPTIONS: 'meal_game_options_v1',
-      DAILY: 'meal_game_daily_v1',
+      OPTIONS: 'meal_game_options_v2',
+      DAILY: 'meal_game_daily_v2',
       STATS: 'meal_game_stats_v1',
       LOGS: 'meal_game_logs_v1',
       METRICS: 'meal_wheel_metrics_v1'
     };
 
     const DEFAULT_OPTIONS = {
-      weekday: [
-        { emoji: '🍗', short: '鹽麴雞', detail: '鹽麴雞腿排＋紫蘇油拌菜' },
-        { emoji: '🐟', short: '燻鮭酸種', detail: '煙燻鮭魚＋酸種麵包＋無糖豆漿' },
-        { emoji: '🍲', short: '味噌鍋', detail: '味噌豆腐雞肉鍋（去皮、不喝湯）' },
-        { emoji: '🍠', short: '雞胸地瓜', detail: '舒肥雞胸＋烤菇類＋地瓜' },
-        { emoji: '🏪', short: '超商組合', detail: '超商高蛋白組（雞胸＋茶葉蛋＋無糖豆漿＋生菜）' },
-        { emoji: '🐟', short: '煎魚青菜', detail: '煎鮭魚／鯖魚＋燙青菜（晚餐不吃澱粉）' }
+      lunch: [
+        { emoji: '🍗', short: '鹽麴雞腿', detail: '鹽麴去皮雞腿排＋蔬菜＋適量主食，穩住下午電量' },
+        { emoji: '🏪', short: '超商高蛋', detail: '雞胸／茶葉蛋＋無糖豆漿＋生菜或地瓜，快速不耗腦' },
+        { emoji: '🍱', short: '烤魚定食', detail: '烤鮭魚／鯖魚＋青菜＋半碗飯，高蛋白好消化' },
+        { emoji: '🥗', short: '嫩雞蔬菜', detail: '舒肥嫩雞＋烤菇類／櫛瓜＋少量澱粉' },
+        { emoji: '🐟', short: '燻鮭沙拉', detail: '煙燻鮭魚＋豆腐／蛋＋蔬菜＋半片酸種麵包' }
       ],
-      weekend: [
-        { emoji: '🥖', short: '酸種手沖', detail: '酸種麵包／歐包＋手沖淺焙咖啡' },
-        { emoji: '🍱', short: '日式定食', detail: '日式定食（烤魚或去皮雞腿＋味噌湯）' },
-        { emoji: '🍲', short: '涮涮鍋', detail: '涮涮鍋（多菜多肉＋少量主食）' },
-        { emoji: '🍳', short: '早午餐', detail: '早午餐拼盤（太陽蛋＋雞肉／鮭魚＋生菜）' },
-        { emoji: '🧭', short: '自由探索', detail: '自由探索券（選一家不用排隊的愛店）' },
-        { emoji: '☕', short: '輕食咖啡', detail: '輕食咖啡廳（鹹派或三明治＋手沖單品）' }
+      dinner: [
+        { emoji: '🍲', short: '味噌豆腐', detail: '味噌豆腐雞肉鍋（去皮、不喝湯），晚餐溫熱好消化' },
+        { emoji: '🐟', short: '煎魚青菜', detail: '煎魚排／煙燻鮭魚＋紫蘇油拌菜，晚上澱粉減量' },
+        { emoji: '🥦', short: '微波肉菜', detail: '微波肉片＋青菜／菇類＋微量調味，快速收工不油膩' },
+        { emoji: '🥚', short: '蛋豆蔬菜', detail: '蒸蛋／炒蛋＋板豆腐／黃豆乾＋大量蔬菜' },
+        { emoji: '🍜', short: '清湯少麵', detail: '清湯肉菜為主，麵食或澱粉留最後、份量減半' }
+      ],
+      brunch: [
+        { emoji: '🥖', short: '酸種早午', detail: '酸種麵包／歐包＋蛋與肉／魚＋手沖淺焙咖啡' },
+        { emoji: '🍳', short: '蛋白早午', detail: '太陽蛋／炒蛋＋雞腿／鮭魚＋生菜＋黑咖啡' },
+        { emoji: '☕', short: '輕食咖啡', detail: '鹹派或輕食三明治＋手沖單品（免排隊愛店）' },
+        { emoji: '🧭', short: '休假探索', detail: '休假早午餐探索券（選一家不用排隊的咖啡或麵包店）' },
+        { emoji: '🧀', short: '歐包起司', detail: '歐包＋起司／煙燻鮭魚＋蔬菜，慢慢吃不趕時間' }
       ],
       tips: [
         '微任務：前 5 分鐘只夾蛋白質與蔬菜，讓腸道先分泌天然 GLP-1。',
@@ -804,21 +862,22 @@
       ],
       loots: {
         common: [
-          '今晚家務全免券（碗盤明天再洗，直接進被窩躺平）',
-          '一塊 75%～85% 精品黑巧克力或生巧克力（不秤重）',
-          '看一集《拜託了冰箱》或單口喜劇不設鬧鐘',
-          '外送／外帶免備餐券一次，省下處理食材力氣',
-          '盲盒／樂高基金額外加碼 +100 元！'
+          { text: '今晚家務全免券（碗盤明天再洗，直接進被窩躺平）', noDinnerCaffeine: true },
+          { text: '一塊 75%～85% 精品黑巧克力或生巧克力（不秤重）', noDinnerCaffeine: true },
+          { text: '看一集《拜託了冰箱》或單口喜劇不設鬧鐘', noDinnerCaffeine: true },
+          { text: '外送／外帶免備餐券一次，省下處理食材力氣', noDinnerCaffeine: true },
+          { text: '盲盒／樂高基金額外加碼 +100 元！', noDinnerCaffeine: true }
         ],
         rare: [
-          '一球義式冰淇淋、半塊司康或一顆可麗露',
-          '外食加點一份平常捨不得點的單品配料／烤物',
-          '預約一小時練鼓室純打爽（YOASOBI / 幾田りら）',
-          '晚上去河濱順順滑 30 分鐘滑板，不練難招'
+          { text: '一球義式冰淇淋、半塊司康或一顆可麗露', noDinnerCaffeine: true },
+          { text: '外食加點一份平常捨不得點的單品配料／烤物', noDinnerCaffeine: true },
+          { text: '預約一小時練鼓室純打爽（YOASOBI / 幾田りら）', noDinnerCaffeine: true },
+          { text: '晚上去河濱順順滑 30 分鐘滑板，不練難招', noDinnerCaffeine: true },
+          { text: '白天限定：外帶一杯喜歡的獨立咖啡廳手沖／冰美式', noDinnerCaffeine: false }
         ],
         legend: [
-          '【大獎】完整一顆巴斯克乳酪蛋糕／肉桂捲／達克瓦茲',
-          '【大獎】純碳水爽餐券（一碗拉麵或烏龍麵，只需維持先吃肉菜順序）'
+          { text: '【大獎】完整一顆巴斯克乳酪蛋糕／肉桂捲／達克瓦茲', noDinnerCaffeine: true },
+          { text: '【大獎】純碳水爽餐券（一碗拉麵或烏龍麵，只需維持先吃肉菜順序）', noDinnerCaffeine: true }
         ]
       }
     };
@@ -830,10 +889,11 @@
     let spinLogs = JSON.parse(localStorage.getItem(KEYS.LOGS)) || [];
     let metrics = JSON.parse(localStorage.getItem(KEYS.METRICS)) || [];
 
-    let mode = 'weekday';
+    let dayType = 'weekday';
+    let mealSlot = 'dinner';
     let angle = 0;
     let spinning = false;
-    let currentQuest = null; // 暫存本餐未開箱或已開箱狀態
+    let currentQuest = null;
 
     function todayIso() {
       const d = new Date();
@@ -866,6 +926,23 @@
       localStorage.setItem(KEYS.METRICS, JSON.stringify(metrics));
     }
 
+    function detectInitialContext() {
+      const d = new Date();
+      const day = d.getDay();
+      const hour = d.getHours();
+      const isWeekend = (day === 0 || day === 6);
+
+      dayType = isWeekend ? 'weekend' : 'weekday';
+
+      if (isWeekend && hour < 15) {
+        mealSlot = 'brunch';
+      } else if (hour >= 10 && hour < 16) {
+        mealSlot = 'lunch';
+      } else {
+        mealSlot = 'dinner';
+      }
+    }
+
     function init() {
       const d = new Date();
       const day = d.getDay();
@@ -873,10 +950,10 @@
       document.getElementById('dateLabel').textContent = `${d.getMonth() + 1}/${d.getDate()} 週${names[day]}`;
       document.getElementById('mDate').value = todayIso();
 
-      mode = (day === 0 || day === 6) ? 'weekend' : 'weekday';
+      detectInitialContext();
       loadDaily();
       updateHUD();
-      syncModeUI();
+      syncSelectorsUI();
       renderChips();
       renderSpinLogs();
       renderMetrics();
@@ -890,16 +967,33 @@
       document.getElementById('viewBody').classList.toggle('active', view === 'body');
     }
 
-    function setMode(nextMode) {
+    function setDayType(nextType) {
       if (spinning) return;
-      mode = nextMode;
-      syncModeUI();
+      dayType = nextType;
+      syncSelectorsUI();
+    }
+
+    function setMealSlot(nextSlot) {
+      if (spinning) return;
+      mealSlot = nextSlot;
+      syncSelectorsUI();
       drawWheel();
     }
 
-    function syncModeUI() {
-      document.getElementById('modeWeekday').classList.toggle('active', mode === 'weekday');
-      document.getElementById('modeWeekend').classList.toggle('active', mode === 'weekend');
+    function getSlotLabel(slot) {
+      if (slot === 'lunch') return '午餐池';
+      if (slot === 'brunch') return '休假早午餐池';
+      return '晚餐池';
+    }
+
+    function syncSelectorsUI() {
+      document.getElementById('dayWeekday').classList.toggle('active', dayType === 'weekday');
+      document.getElementById('dayWeekend').classList.toggle('active', dayType === 'weekend');
+
+      document.getElementById('slotLunch').classList.toggle('active', mealSlot === 'lunch');
+      document.getElementById('slotDinner').classList.toggle('active', mealSlot === 'dinner');
+      document.getElementById('slotBrunch').classList.toggle('active', mealSlot === 'brunch');
+
       const rBtn = document.getElementById('rerollBtn');
       rBtn.textContent = `重抽 (${daily.rerolls})`;
       rBtn.disabled = !daily.spun || daily.rerolls <= 0 || spinning;
@@ -916,7 +1010,7 @@
     function drawWheel() {
       const canvas = document.getElementById('wheel');
       const ctx = canvas.getContext('2d');
-      const list = options[mode];
+      const list = options[mealSlot] || [];
       const n = list.length;
       const cx = canvas.width / 2;
       const cy = canvas.height / 2;
@@ -969,11 +1063,10 @@
     }
 
     function spin(isReroll) {
-      const list = options[mode];
+      const list = options[mealSlot] || [];
       if (spinning || !list.length) return;
       if (isReroll && daily.rerolls <= 0) return;
 
-      // 如果上一餐有抽但沒點破關就開啟新的一餐，連勝溫和歸零（不扣基金）
       if (!isReroll && currentQuest && !currentQuest.opened) {
         stats.streak = 0;
         updateHUD();
@@ -1007,7 +1100,7 @@
           if (isReroll) daily.rerolls = Math.max(0, daily.rerolls - 1);
           setupQuest(list[pickIdx], isReroll);
           saveAll();
-          syncModeUI();
+          syncSelectorsUI();
         }
       }
 
@@ -1018,13 +1111,12 @@
       const tip = options.tips[Math.floor(Math.random() * options.tips.length)];
       const bonusPct = Math.min(25, stats.streak * 5);
 
-      document.getElementById('mealModeTag').textContent = mode === 'weekday' ? '平日高蛋白池' : '假日放寬池';
+      document.getElementById('mealPoolTag').textContent = getSlotLabel(mealSlot);
       document.getElementById('mealTitle').textContent = `${mealObj.emoji || '🍽️'} ${mealObj.short}`;
       document.getElementById('mealDetail').textContent = mealObj.detail || mealObj.short;
       document.getElementById('extraTip').textContent = tip;
       document.getElementById('streakBonusTag').textContent = `連勝掉落加成 +${bonusPct}%`;
 
-      // 重置盲盒為「未開箱」狀態（先做任務再開獎）
       const chestBtn = document.getElementById('openChestBtn');
       chestBtn.disabled = false;
       chestBtn.className = 'open-chest-btn';
@@ -1042,6 +1134,7 @@
         id: logId,
         date: todayIso(),
         time: nowTime(),
+        slotLabel: getSlotLabel(mealSlot),
         emoji: mealObj.emoji || '🍽️',
         short: mealObj.short,
         detail: mealObj.detail || mealObj.short,
@@ -1065,7 +1158,6 @@
     function completeAndOpenChest() {
       if (!currentQuest || currentQuest.opened) return;
 
-      // 計算連勝加成與 5 餐保底
       stats.streak += 1;
       stats.pityCount += 1;
       const bonus = Math.min(25, (stats.streak - 1) * 5);
@@ -1075,8 +1167,9 @@
       let tier = 'common';
       let badgeText = '普通獎勵';
 
-      const legendThreshold = (mode === 'weekend' ? 80 : 90) - Math.floor(bonus * 0.4);
-      const rareThreshold = (mode === 'weekend' ? 40 : 60) - bonus;
+      const isRelaxedPool = (dayType === 'weekend' || mealSlot === 'brunch');
+      const legendThreshold = (isRelaxedPool ? 80 : 90) - Math.floor(bonus * 0.4);
+      const rareThreshold = (isRelaxedPool ? 40 : 60) - bonus;
 
       if (roll >= legendThreshold) {
         tier = 'legend';
@@ -1088,10 +1181,16 @@
         stats.pityCount = 0;
       }
 
-      const pool = options.loots[tier];
-      const lootText = pool[Math.floor(Math.random() * pool.length)];
+      // 晚餐時段嚴格排除含咖啡因的獎勵，避免影響夜間睡眠與皮膚修復
+      let pool = options.loots[tier];
+      if (mealSlot === 'dinner') {
+        const filtered = pool.filter(item => item.noDinnerCaffeine !== false);
+        pool = filtered.length ? filtered : options.loots.common;
+      }
 
-      // 自動入帳盲盒基金 +50（若抽到基金加碼卡再多 +100）
+      const pickedLoot = pool[Math.floor(Math.random() * pool.length)];
+      const lootText = typeof pickedLoot === 'string' ? pickedLoot : pickedLoot.text;
+
       let earnedFund = 50;
       if (lootText.includes('+100')) earnedFund += 100;
       stats.fund += earnedFund;
@@ -1103,7 +1202,6 @@
       const idx = spinLogs.findIndex(x => x.id === currentQuest.id);
       if (idx !== -1) spinLogs[idx] = { ...currentQuest };
 
-      // 更新畫面開箱結果
       const chestBtn = document.getElementById('openChestBtn');
       chestBtn.disabled = true;
       chestBtn.className = 'open-chest-btn opened';
@@ -1158,9 +1256,10 @@
         const row = document.createElement('div');
         row.className = 'log-row';
         const stateText = item.opened ? '已開箱' : '未開箱';
+        const slotStr = item.slotLabel ? `[${item.slotLabel}] ` : '';
         row.innerHTML = `
           <div style="flex:1;">
-            <div style="font-weight:700;">${item.date.slice(5)} ${item.time}｜${item.emoji} ${item.short}（${stateText}）</div>
+            <div style="font-weight:700;">${item.date.slice(5)} ${item.time}｜${slotStr}${item.emoji} ${item.short}（${stateText}）</div>
             <div style="font-size:0.82rem; color:var(--muted);">搭配：${item.detail}</div>
             <div style="font-size:0.82rem; color:var(--sage);">獎勵：${item.loot}</div>
           </div>
@@ -1234,27 +1333,29 @@
     }
 
     function renderChips() {
-      ['weekday', 'weekend'].forEach(m => {
-        const box = document.getElementById(m === 'weekday' ? 'chipsWeekday' : 'chipsWeekend');
+      ['lunch', 'dinner', 'brunch'].forEach(slot => {
+        const mapId = { lunch: 'chipsLunch', dinner: 'chipsDinner', brunch: 'chipsBrunch' };
+        const box = document.getElementById(mapId[slot]);
         box.innerHTML = '';
-        options[m].forEach((item, idx) => {
+        (options[slot] || []).forEach((item, idx) => {
           const el = document.createElement('span');
           el.className = 'chip';
-          el.innerHTML = `${item.emoji || '🍽️'} ${item.short}<button onclick="removeMealOption('${m}', ${idx})">×</button>`;
+          el.innerHTML = `${item.emoji || '🍽️'} ${item.short}<button onclick="removeMealOption('${slot}', ${idx})">×</button>`;
           box.appendChild(el);
         });
       });
     }
 
-    function addMealOption(m) {
-      const em = document.getElementById(m === 'weekday' ? 'emWeekday' : 'emWeekend');
-      const sh = document.getElementById(m === 'weekday' ? 'shWeekday' : 'shWeekend');
-      const de = document.getElementById(m === 'weekday' ? 'deWeekday' : 'deWeekend');
+    function addMealOption(slot) {
+      const cap = slot.charAt(0).toUpperCase() + slot.slice(1);
+      const em = document.getElementById('em' + cap);
+      const sh = document.getElementById('sh' + cap);
+      const de = document.getElementById('de' + cap);
 
       const shortVal = sh.value.trim();
       if (!shortVal) return;
 
-      options[m].push({
+      options[slot].push({
         emoji: em.value.trim() || '🍽️',
         short: shortVal,
         detail: de.value.trim() || shortVal
@@ -1265,15 +1366,15 @@
       de.value = '';
       renderChips();
       saveAll();
-      if (mode === m) drawWheel();
+      if (mealSlot === slot) drawWheel();
     }
 
-    function removeMealOption(m, idx) {
-      if (options[m].length <= 2) return;
-      options[m].splice(idx, 1);
+    function removeMealOption(slot, idx) {
+      if (options[slot].length <= 2) return;
+      options[slot].splice(idx, 1);
       renderChips();
       saveAll();
-      if (mode === m) drawWheel();
+      if (mealSlot === slot) drawWheel();
     }
 
     function resetAllOptions() {
