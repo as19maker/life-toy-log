@@ -5,19 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="googlebot" content="noindex, nofollow" />
-  <title>今日餐食決策轉盤</title>
+  <title>今日餐桌｜低耗能進食遊戲</title>
   <style>
     :root {
       --bg: #F7F6F2;
       --surface: #FFFFFF;
       --text: #1F1F1D;
-      --muted: #55544F;
-      --line: #DFDBD0;
-      --sage: #4E5E50;
-      --sage-dark: #3C4A3E;
-      --wood: #9E7E5B;
-      --rare: #3D5C73;
-      --legend: #944B37;
+      --muted: #5C5B55;
+      --line: #E2DED3;
+      --sage: #4B5D4E;
+      --sage-dark: #38473B;
+      --wood: #A3815C;
+      --rare: #3A5D78;
+      --legend: #9E4A36;
+      --gold-bg: #FCF8F3;
     }
 
     * {
@@ -27,55 +28,66 @@
 
     body {
       margin: 0;
-      padding: 16px 14px 64px;
+      padding: 14px 14px 72px;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
       font-size: 16px;
-      line-height: 1.55;
+      line-height: 1.5;
       display: flex;
       justify-content: center;
     }
 
-    .container {
+    .app {
       width: 100%;
       max-width: 480px;
     }
 
-    .top-bar {
+    /* 頂部狀態列：只顯示遊戲回饋，不放體重焦慮數字 */
+    .hud-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
     }
 
-    .title {
-      margin: 0;
-      font-size: 1.25rem;
+    .hud-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hud-label {
+      font-size: 0.76rem;
       font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-
-    .date-pill {
-      font-size: 0.88rem;
-      font-weight: 600;
       color: var(--muted);
-      background: #E9E5DB;
-      padding: 5px 11px;
-      border-radius: 999px;
     }
 
-    .tabs {
+    .hud-val {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .hud-val.highlight {
+      color: var(--sage);
+    }
+
+    /* 主分頁導覽：隔離「餐桌遊戲」與「身體數據/設定」 */
+    .nav-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      background: #E6E2D7;
-      padding: 5px;
+      background: #E7E3D8;
+      padding: 4px;
       border-radius: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .tab-btn {
+    .nav-btn {
       border: none;
       background: transparent;
       color: var(--muted);
@@ -86,25 +98,72 @@
       cursor: pointer;
     }
 
-    .tab-btn.active {
+    .nav-btn.active {
       background: var(--surface);
       color: var(--text);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
 
-    .wheel-panel {
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    /* 平日 / 假日模式微切換 */
+    .mode-pill-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+
+    .today-tag {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      background: #EAE6DC;
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .mode-chip {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mode-chip.active {
+      background: var(--text);
+      color: #FFFFFF;
+    }
+
+    /* 轉盤舞台 */
+    .stage-card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 18px;
+      border-radius: 20px;
       padding: 20px 16px;
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .wheel-box {
+    .wheel-wrap {
       position: relative;
-      width: 280px;
-      height: 280px;
+      width: 276px;
+      height: 276px;
       margin: 0 auto 18px;
     }
 
@@ -122,43 +181,43 @@
     }
 
     canvas#wheel {
-      width: 280px;
-      height: 280px;
+      width: 276px;
+      height: 276px;
       display: block;
       border-radius: 50%;
     }
 
-    .action-row {
+    .btn-row {
       display: flex;
       gap: 10px;
     }
 
-    .spin-btn {
+    .btn-spin {
       flex: 2;
       border: none;
-      border-radius: 12px;
+      border-radius: 13px;
       background: var(--sage);
       color: #FFFFFF;
       padding: 14px 16px;
-      font-size: 1.02rem;
+      font-size: 1.04rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .spin-btn:active {
+    .btn-spin:active {
       background: var(--sage-dark);
     }
 
-    .spin-btn:disabled {
-      background: #B4B0A6;
+    .btn-spin:disabled {
+      background: #B5B1A8;
       cursor: not-allowed;
     }
 
-    .reroll-btn {
+    .btn-reroll {
       flex: 1;
       border: 1px solid var(--line);
-      border-radius: 12px;
-      background: #EFECE3;
+      border-radius: 13px;
+      background: #F0EDE4;
       color: var(--text);
       padding: 14px 10px;
       font-size: 0.9rem;
@@ -166,55 +225,145 @@
       cursor: pointer;
     }
 
-    .reroll-btn:disabled {
+    .btn-reroll:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
 
-    .cards {
+    /* 任務與盲盒流程卡 */
+    .quest-flow {
       display: none;
       flex-direction: column;
       gap: 12px;
-      margin-bottom: 18px;
     }
 
-    .cards.visible {
+    .quest-flow.show {
       display: flex;
     }
 
-    .card {
+    .q-card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-left: 6px solid var(--sage);
-      border-radius: 14px;
+      border-radius: 15px;
       padding: 15px 16px;
     }
 
-    .card.order {
+    .q-card.shield {
       border-left-color: var(--wood);
     }
 
-    .card.reward {
+    .q-card.chest {
       border-left-color: var(--rare);
+      transition: all 0.25s ease;
     }
 
-    .card.reward.legend {
+    .q-card.chest.legend {
       border-left-color: var(--legend);
-      background: #FCF9F7;
+      background: var(--gold-bg);
     }
 
-    .card-head {
+    .q-step {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--muted);
       margin-bottom: 6px;
     }
 
-    .badge {
-      font-size: 0.8rem;
+    .q-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .q-desc {
+      margin-top: 4px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    /* 視覺化進食順序路徑 */
+    .order-steps {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 10px;
+      background: var(--bg);
+      padding: 10px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+    }
+
+    .o-node {
+      flex: 1;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .o-node span {
+      display: block;
+      font-size: 1.25rem;
+      margin-bottom: 2px;
+    }
+
+    .o-arrow {
+      color: var(--wood);
+      font-weight: 800;
+    }
+
+    /* 破關開箱按鈕 */
+    .open-chest-btn {
+      width: 100%;
+      margin-top: 12px;
+      border: none;
+      border-radius: 12px;
+      background: var(--text);
+      color: #FFFFFF;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .open-chest-btn.opened {
+      background: #E8E4D9;
+      color: var(--sage-dark);
+      cursor: default;
+    }
+
+    .mystery-box {
+      text-align: center;
+      padding: 12px 8px 4px;
+    }
+
+    .mystery-icon {
+      font-size: 2.2rem;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .mystery-hint {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .loot-reveal {
+      display: none;
+    }
+
+    .loot-reveal.show {
+      display: block;
+    }
+
+    .rarity-pill {
+      font-size: 0.78rem;
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
@@ -222,175 +371,52 @@
       color: var(--text);
     }
 
-    .badge.rare {
+    .rarity-pill.rare {
       background: #DFECF5;
       color: var(--rare);
     }
 
-    .badge.legend {
+    .rarity-pill.legend {
       background: #F6E4DE;
       color: var(--legend);
     }
 
-    .card-main {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .card-desc {
-      margin-top: 6px;
-      font-size: 0.95rem;
-      color: var(--muted);
-    }
-
-    .check-line {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--line);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .check-line input {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--sage);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .blur-text {
-      filter: blur(6px);
-      user-select: none;
-      transition: filter 0.2s ease;
-    }
-
-    .clear-text {
-      filter: none;
-    }
-
-    /* 犒賞自選與盲盒基金面板 */
-    .reward-menu {
-      margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .reward-option {
-      display: flex;
-      align-items: flex-start;
-      gap: 9px;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 0.94rem;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .reward-option input[type="radio"] {
-      margin-top: 3px;
-      width: 17px;
-      height: 17px;
-      accent-color: var(--rare);
-      flex-shrink: 0;
-    }
-
-    .reward-tag {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
-      background: #E9E5DB;
-      padding: 1px 7px;
-      border-radius: 6px;
-      margin-right: 4px;
-    }
-
-    .fund-bar {
-      margin-top: 12px;
-      padding: 10px 12px;
-      background: #F3EFE6;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .fund-info {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .fund-sub {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .fund-btns {
-      display: flex;
-      gap: 6px;
-    }
-
-    .fund-btn {
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .fund-btn.add {
-      background: var(--sage);
-      color: #FFFFFF;
-      border-color: var(--sage);
-    }
-
-    /* 體重與腰圍紀錄區塊 */
-    .body-section {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 18px 16px;
-      margin-bottom: 16px;
-    }
-
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 12px;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 1.08rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .latest-summary {
-      font-size: 0.88rem;
+    .bonus-note {
+      margin-top: 8px;
+      font-size: 0.86rem;
       font-weight: 700;
       color: var(--sage);
     }
 
-    .metrics-grid {
+    /* 第二分頁：身體數據與歷史紀錄 */
+    .panel-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 800;
+    }
+
+    .panel-sub {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--sage);
+    }
+
+    .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
@@ -404,7 +430,7 @@
     }
 
     .field label {
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--muted);
     }
@@ -420,7 +446,7 @@
       color: var(--text);
     }
 
-    .save-metric-btn {
+    .btn-dark {
       width: 100%;
       border: none;
       border-radius: 11px;
@@ -430,97 +456,69 @@
       font-size: 0.96rem;
       font-weight: 700;
       cursor: pointer;
-      margin-top: 4px;
     }
 
-    .history-list {
-      margin-top: 14px;
-      border-top: 1px solid var(--line);
-      padding-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 220px;
-      overflow-y: auto;
-    }
-
-    .history-item {
+    .fund-control-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       background: var(--bg);
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.9rem;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
     }
 
-    .history-date {
-      font-weight: 700;
-      color: var(--muted);
-      margin-right: 8px;
-    }
-
-    .history-vals {
-      font-weight: 700;
+    .small-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
       color: var(--text);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .del-log-btn {
+    .log-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .log-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      gap: 8px;
+    }
+
+    .del-btn {
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       cursor: pointer;
-      padding: 2px 6px;
+      padding: 0 4px;
     }
 
-    .empty-hint {
-      font-size: 0.88rem;
-      color: var(--muted);
+    .empty-msg {
       text-align: center;
-      padding: 8px 0;
-    }
-
-    /* 選項編輯抽屜 */
-    details.manage {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    details.manage summary {
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      list-style: none;
-    }
-
-    details.manage summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .manage-body {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--line);
-    }
-
-    .group {
-      margin-bottom: 16px;
-    }
-
-    .group-label {
-      display: block;
       font-size: 0.88rem;
-      font-weight: 700;
       color: var(--muted);
-      margin-bottom: 6px;
+      padding: 10px 0;
     }
 
+    /* 菜單編輯 */
     .add-stack {
       display: flex;
       flex-direction: column;
@@ -528,30 +526,24 @@
       margin-bottom: 8px;
     }
 
-    .add-row-top {
+    .add-line {
       display: flex;
       gap: 6px;
     }
 
-    .add-stack input {
+    .add-line input {
       border: 1px solid var(--line);
       border-radius: 9px;
-      padding: 9px 11px;
+      padding: 9px 10px;
       font-size: 0.92rem;
       background: var(--bg);
       color: var(--text);
     }
 
-    .input-emoji {
-      width: 64px;
-      text-align: center;
-    }
+    .in-emoji { width: 60px; text-align: center; }
+    .in-flex { flex: 1; }
 
-    .input-short {
-      flex: 1;
-    }
-
-    .add-stack button {
+    .add-line button {
       border: none;
       border-radius: 9px;
       background: var(--text);
@@ -565,7 +557,8 @@
     .chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
+      margin-bottom: 14px;
     }
 
     .chip {
@@ -576,7 +569,7 @@
       border: 1px solid var(--line);
       border-radius: 8px;
       padding: 5px 10px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
     }
 
@@ -584,175 +577,207 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
       padding: 0 2px;
     }
-
-    .reset-all {
-      width: 100%;
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      background: transparent;
-      color: var(--muted);
-      padding: 9px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="top-bar">
-      <h1 class="title">今日餐食決策轉盤</h1>
-      <span class="date-pill" id="datePill"></span>
-    </div>
-
-    <div class="tabs">
-      <button class="tab-btn" id="tabWeekday" onclick="switchMode('weekday')">平日｜低耗能高蛋白</button>
-      <button class="tab-btn" id="tabWeekend" onclick="switchMode('weekend')">假日｜適度放寬</button>
-    </div>
-
-    <div class="wheel-panel">
-      <div class="wheel-box">
-        <div class="pointer"></div>
-        <canvas id="wheel" width="560" height="560"></canvas>
+  <div class="app">
+    <!-- 頂部遊戲狀態 HUD（無任何體重焦慮數字） -->
+    <div class="hud-bar">
+      <div class="hud-item">
+        <span class="hud-label">🔥 順序連勝</span>
+        <span class="hud-val highlight" id="hudStreak">0 餐</span>
       </div>
-      <div class="action-row">
-        <button class="spin-btn" id="spinBtn" onclick="startSpin(false)">轉盤決定</button>
-        <button class="reroll-btn" id="rerollBtn" onclick="startSpin(true)" disabled>重抽 (剩 1 次)</button>
+      <div class="hud-item">
+        <span class="hud-label">🎯 稀有保底倒數</span>
+        <span class="hud-val" id="hudPity">剩 5 餐</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">🎁 盲盒／樂高基金</span>
+        <span class="hud-val" id="hudFund">0 元</span>
       </div>
     </div>
 
-    <div class="cards" id="cardsBox">
-      <div class="card">
-        <div class="card-head">STEP 1｜今日主餐</div>
-        <div class="card-main" id="mealTitle"></div>
-        <div class="card-desc" id="mealDetail"></div>
+    <!-- 主分頁切換：隔離遊戲區與身體數據 -->
+    <div class="nav-tabs">
+      <button class="nav-btn active" id="navGame" onclick="switchView('game')">🎯 今日餐桌遊戲</button>
+      <button class="nav-btn" id="navBody" onclick="switchView('body')">📊 紀錄與菜單設定</button>
+    </div>
+
+    <!-- 分頁一：今日餐桌遊戲（首屏零壓力） -->
+    <div class="view-panel active" id="viewGame">
+      <div class="mode-pill-row">
+        <span class="today-tag" id="dateLabel"></span>
+        <div class="mode-toggle">
+          <button class="mode-chip" id="modeWeekday" onclick="setMode('weekday')">平日高蛋白</button>
+          <button class="mode-chip" id="modeWeekend" onclick="setMode('weekend')">假日放寬</button>
+        </div>
       </div>
 
-      <div class="card order">
-        <div class="card-head">STEP 2｜進食順序任務</div>
-        <div class="card-main" id="orderText"></div>
-        <label class="check-line">
-          <input type="checkbox" id="doneCheck" onchange="updateLock()" />
-          <span>已完成順序，解鎖本餐犒賞自選額度</span>
-        </label>
+      <div class="stage-card">
+        <div class="wheel-wrap">
+          <div class="pointer"></div>
+          <canvas id="wheel" width="552" height="552"></canvas>
+        </div>
+        <div class="btn-row">
+          <button class="btn-spin" id="spinBtn" onclick="spin(false)">轉出今日主餐</button>
+          <button class="btn-reroll" id="rerollBtn" onclick="spin(true)" disabled>重抽 (1)</button>
+        </div>
       </div>
 
-      <div class="card reward" id="rewardCard">
-        <div class="card-head">
-          <span>STEP 3｜過關自選犒賞（任選 1 項）</span>
-          <span class="badge" id="rewardBadge">完成順序後解鎖</span>
-        </div>
-
-        <div class="blur-text" id="rewardWrap">
-          <div class="reward-menu" id="rewardMenu"></div>
-        </div>
-
-        <div class="fund-bar">
-          <div class="fund-info">
-            🎁 盲盒／樂高基金：<span id="fundAmount">0</span> 元
-            <span class="fund-sub">過關可存 +50 元（滿額直接買一盒）</span>
+      <div class="quest-flow" id="questFlow">
+        <!-- Step 1: 主餐指令 -->
+        <div class="q-card">
+          <div class="q-step">
+            <span>STEP 1｜今日主餐決定</span>
+            <span id="mealModeTag">平日池</span>
           </div>
-          <div class="fund-btns">
-            <button class="fund-btn add" onclick="changeFund(50)">+50</button>
-            <button class="fund-btn" onclick="resetFund()">兌換歸零</button>
+          <div class="q-title" id="mealTitle"></div>
+          <div class="q-desc" id="mealDetail"></div>
+        </div>
+
+        <!-- Step 2: 進食順序護盾 -->
+        <div class="q-card shield">
+          <div class="q-step">
+            <span>STEP 2｜天然 GLP-1 進食順序任務</span>
+            <span id="streakBonusTag">連勝掉落加成 +0%</span>
+          </div>
+          <div class="order-steps">
+            <div class="o-node"><span>💧</span>先喝水 300ml</div>
+            <div class="o-arrow">➔</div>
+            <div class="o-node"><span>🥩🥬</span>先吃肉與菜</div>
+            <div class="o-arrow">➔</div>
+            <div class="o-node"><span>🍚</span>澱粉留最後</div>
+          </div>
+          <div class="q-desc" id="extraTip" style="margin-top:8px;"></div>
+          <button class="open-chest-btn" id="openChestBtn" onclick="completeAndOpenChest()">
+            我已照順序吃完 ➔ 立即開盲盒！
+          </button>
+        </div>
+
+        <!-- Step 3: 破關後才現場開獎的盲盒 -->
+        <div class="q-card chest" id="chestCard">
+          <div class="q-step">
+            <span>STEP 3｜本餐盲盒獎勵</span>
+            <span class="rarity-pill" id="rarityBadge">未開啟</span>
+          </div>
+
+          <div class="mystery-box" id="mysteryState">
+            <span class="mystery-icon">🎁</span>
+            <div class="mystery-hint">完成上方進食順序後點擊開箱（連勝越高、大獎機率越高）</div>
+          </div>
+
+          <div class="loot-reveal" id="lootState">
+            <div class="q-title" id="lootTitle"></div>
+            <div class="bonus-note" id="lootBonus"></div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 體重與腰圍紀錄區塊 -->
-    <section class="body-section">
-      <div class="section-header">
-        <h2 class="section-title">體重與腰圍紀錄</h2>
-        <span class="latest-summary" id="latestSummary">尚無紀錄</span>
-      </div>
-
-      <div class="metrics-grid">
-        <div class="field">
-          <label for="metricDate">日期</label>
-          <input type="date" id="metricDate" />
+    <!-- 分頁二：身體數據、轉盤紀錄與菜單設定 -->
+    <div class="view-panel" id="viewBody">
+      <!-- 1. 體重與腰圍紀錄（完全獨立於吃飯畫面之外） -->
+      <section class="panel-box">
+        <div class="panel-head">
+          <h2 class="panel-title">體重與腰圍紀錄</h2>
+          <span class="panel-sub" id="metricLatest">尚無紀錄</span>
         </div>
-        <div class="field">
-          <label for="metricWeight">體重 (kg)</label>
-          <input type="number" id="metricWeight" step="0.1" min="30" max="200" placeholder="例如 73.5" />
-        </div>
-      </div>
 
-      <div class="metrics-grid">
-        <div class="field">
-          <label for="metricWaist">腰圍 (cm)</label>
-          <input type="number" id="metricWaist" step="0.1" min="40" max="150" placeholder="例如 75.0" />
-        </div>
-        <div class="field">
-          <label for="metricNote">備註（選填）</label>
-          <input type="text" id="metricNote" placeholder="例如 經前水腫 / 晨起" />
-        </div>
-      </div>
-
-      <button class="save-metric-btn" onclick="saveMetricLog()">儲存這筆紀錄</button>
-
-      <div class="history-list" id="historyList"></div>
-    </section>
-
-    <details class="manage">
-      <summary>編輯轉盤選項與犒賞清單（本機儲存）</summary>
-      <div class="manage-body">
-        <div class="group">
-          <span class="group-label">平日主餐（轉盤顯示短字＋圖示，轉到後顯示完整搭配）</span>
-          <div class="add-stack">
-            <div class="add-row-top">
-              <input type="text" class="input-emoji" id="emojiWeekday" placeholder="🍗" maxlength="4" />
-              <input type="text" class="input-short" id="shortWeekday" placeholder="短標籤（如：鹽麴雞）" maxlength="6" />
-            </div>
-            <div class="add-row-top">
-              <input type="text" class="input-short" id="detailWeekday" placeholder="完整搭配說明（如：鹽麴雞腿排＋紫蘇油拌菜）" />
-              <button onclick="addOption('weekday')">新增</button>
-            </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="mDate">日期</label>
+            <input type="date" id="mDate" />
           </div>
-          <div class="chips" id="chipsWeekday"></div>
-        </div>
-
-        <div class="group">
-          <span class="group-label">假日主餐</span>
-          <div class="add-stack">
-            <div class="add-row-top">
-              <input type="text" class="input-emoji" id="emojiWeekend" placeholder="🥖" maxlength="4" />
-              <input type="text" class="input-short" id="shortWeekend" placeholder="短標籤（如：酸種麵包）" maxlength="6" />
-            </div>
-            <div class="add-row-top">
-              <input type="text" class="input-short" id="detailWeekend" placeholder="完整搭配說明（如：酸種麵包／歐包＋手沖咖啡）" />
-              <button onclick="addOption('weekend')">新增</button>
-            </div>
+          <div class="field">
+            <label for="mWeight">體重 (kg)</label>
+            <input type="number" id="mWeight" step="0.1" min="30" max="200" placeholder="73.5" />
           </div>
-          <div class="chips" id="chipsWeekend"></div>
         </div>
 
-        <div class="group">
-          <span class="group-label">自訂過關犒賞選項</span>
-          <div class="add-stack">
-            <div class="add-row-top">
-              <input type="text" class="input-short" id="newRewardText" placeholder="例如：一顆可麗露 / 今晚不洗碗" />
-              <button onclick="addRewardOption()">新增</button>
-            </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="mWaist">腰圍 (cm)</label>
+            <input type="number" id="mWaist" step="0.1" min="40" max="150" placeholder="75.0" />
           </div>
-          <div class="chips" id="chipsRewards"></div>
+          <div class="field">
+            <label for="mNote">狀態備註（選填）</label>
+            <input type="text" id="mNote" placeholder="晨起 / 經前水腫" />
+          </div>
         </div>
 
-        <button class="reset-all" onclick="resetOptions()">恢復預設選項</button>
-      </div>
-    </details>
+        <button class="btn-dark" onclick="addMetric()">儲存紀錄</button>
+        <div class="log-list" id="metricList"></div>
+      </section>
+
+      <!-- 2. 盲盒基金兌換與每日轉盤歷史 -->
+      <section class="panel-box">
+        <div class="panel-head">
+          <h2 class="panel-title">盲盒基金與轉盤紀錄</h2>
+          <span class="panel-sub" id="spinLogCount">共 0 筆</span>
+        </div>
+
+        <div class="fund-control-row">
+          <div>
+            <div style="font-weight:800;">累積基金：<span id="panelFund">0</span> 元</div>
+            <div style="font-size:0.8rem; color:var(--muted);">每次照順序開箱自動 +50 元</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="small-btn" onclick="adjustFund(50)">+50</button>
+            <button class="small-btn" onclick="resetFund()">兌換歸零</button>
+          </div>
+        </div>
+
+        <div class="log-list" id="spinLogList"></div>
+      </section>
+
+      <!-- 3. 自訂轉盤主餐 -->
+      <section class="panel-box">
+        <div class="panel-head">
+          <h2 class="panel-title">編輯轉盤選項</h2>
+          <button class="small-btn" onclick="resetAllOptions()">恢復預設</button>
+        </div>
+
+        <div style="font-size:0.86rem; font-weight:700; color:var(--muted); margin-bottom:6px;">平日高蛋白選項</div>
+        <div class="add-stack">
+          <div class="add-line">
+            <input type="text" class="in-emoji" id="emWeekday" placeholder="🍗" maxlength="4" />
+            <input type="text" class="in-flex" id="shWeekday" placeholder="短標籤（如：鹽麴雞）" maxlength="6" />
+          </div>
+          <div class="add-line">
+            <input type="text" class="in-flex" id="deWeekday" placeholder="完整說明（如：鹽麴雞腿排＋紫蘇油拌菜）" />
+            <button onclick="addMealOption('weekday')">新增</button>
+          </div>
+        </div>
+        <div class="chips" id="chipsWeekday"></div>
+
+        <div style="font-size:0.86rem; font-weight:700; color:var(--muted); margin-bottom:6px;">假日放寬選項</div>
+        <div class="add-stack">
+          <div class="add-line">
+            <input type="text" class="in-emoji" id="emWeekend" placeholder="🥖" maxlength="4" />
+            <input type="text" class="in-flex" id="shWeekend" placeholder="短標籤（如：酸種手沖）" maxlength="6" />
+          </div>
+          <div class="add-line">
+            <input type="text" class="in-flex" id="deWeekend" placeholder="完整說明（如：酸種麵包／歐包＋手沖淺焙咖啡）" />
+            <button onclick="addMealOption('weekend')">新增</button>
+          </div>
+        </div>
+        <div class="chips" id="chipsWeekend"></div>
+      </section>
+    </div>
   </div>
 
   <script>
-    const DATA_KEY = 'meal_wheel_data_v3';
-    const DAILY_KEY = 'meal_wheel_daily_v3';
-    const METRIC_KEY = 'meal_wheel_metrics_v1';
-    const FUND_KEY = 'meal_wheel_fund_v1';
+    const KEYS = {
+      OPTIONS: 'meal_game_options_v1',
+      DAILY: 'meal_game_daily_v1',
+      STATS: 'meal_game_stats_v1',
+      LOGS: 'meal_game_logs_v1',
+      METRICS: 'meal_wheel_metrics_v1'
+    };
 
     const DEFAULT_OPTIONS = {
       weekday: [
@@ -771,101 +796,121 @@
         { emoji: '🧭', short: '自由探索', detail: '自由探索券（選一家不用排隊的愛店）' },
         { emoji: '☕', short: '輕食咖啡', detail: '輕食咖啡廳（鹹派或三明治＋手沖單品）' }
       ],
-      orders: [
-        '先喝 300ml 溫水再吃第一口',
-        '前 5 分鐘只吃蛋白質與菜，澱粉留最後',
-        '每口咬滿 15 下，放下筷子再夾下一口',
-        '蛋白質先吃滿 25g 再碰其他食物',
-        '先吃半碗菜墊胃，延緩血糖上升'
+      tips: [
+        '微任務：前 5 分鐘只夾蛋白質與蔬菜，讓腸道先分泌天然 GLP-1。',
+        '微任務：每口咀嚼 15 下，放下筷子喝口水再夾下一口。',
+        '微任務：先吃滿約一個手掌大的蛋白質，再碰澱粉類食物。',
+        '微任務：先把蔬菜吃掉一半墊胃，延緩餐後血糖波動。'
       ],
-      rewards: [
-        { tag: '非日常甜點', text: '一球義式冰淇淋、半塊司康或一顆可麗露' },
-        { tag: '精品可可', text: '一塊 75%～85% 黑巧克力或生巧克力（不秤重）' },
-        { tag: '省力豁免', text: '今晚家務全免券（碗盤明天再洗，直接進被窩躺平）' },
-        { tag: '免備餐券', text: '外送／外帶免備餐一次，省下處理食材力氣' },
-        { tag: '無罪追劇', text: '看一集《拜託了冰箱》、單口喜劇或動漫不設鬧鐘' },
-        { tag: '大獎額度', text: '完整一顆巴斯克／肉桂捲，或一頓純碳水爽餐（拉麵／烏龍麵）' }
-      ]
+      loots: {
+        common: [
+          '今晚家務全免券（碗盤明天再洗，直接進被窩躺平）',
+          '一塊 75%～85% 精品黑巧克力或生巧克力（不秤重）',
+          '看一集《拜託了冰箱》或單口喜劇不設鬧鐘',
+          '外送／外帶免備餐券一次，省下處理食材力氣',
+          '盲盒／樂高基金額外加碼 +100 元！'
+        ],
+        rare: [
+          '一球義式冰淇淋、半塊司康或一顆可麗露',
+          '外食加點一份平常捨不得點的單品配料／烤物',
+          '預約一小時練鼓室純打爽（YOASOBI / 幾田りら）',
+          '晚上去河濱順順滑 30 分鐘滑板，不練難招'
+        ],
+        legend: [
+          '【大獎】完整一顆巴斯克乳酪蛋糕／肉桂捲／達克瓦茲',
+          '【大獎】純碳水爽餐券（一碗拉麵或烏龍麵，只需維持先吃肉菜順序）'
+        ]
+      }
     };
 
     const SLICE_COLORS = ['#E8E4D8', '#D7DDD6', '#EFECE4', '#DFD7C8', '#D2D8D2', '#EAE3D5'];
 
-    let options = JSON.parse(localStorage.getItem(DATA_KEY)) || JSON.parse(JSON.stringify(DEFAULT_OPTIONS));
-    let metrics = JSON.parse(localStorage.getItem(METRIC_KEY)) || [];
-    let fund = parseInt(localStorage.getItem(FUND_KEY) || '0', 10);
+    let options = JSON.parse(localStorage.getItem(KEYS.OPTIONS)) || JSON.parse(JSON.stringify(DEFAULT_OPTIONS));
+    let stats = JSON.parse(localStorage.getItem(KEYS.STATS)) || { streak: 0, pityCount: 0, fund: 0 };
+    let spinLogs = JSON.parse(localStorage.getItem(KEYS.LOGS)) || [];
+    let metrics = JSON.parse(localStorage.getItem(KEYS.METRICS)) || [];
+
     let mode = 'weekday';
     let angle = 0;
     let spinning = false;
-
-    function todayKey() {
-      const d = new Date();
-      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-    }
+    let currentQuest = null; // 暫存本餐未開箱或已開箱狀態
 
     function todayIso() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    let daily = { date: todayKey(), rerolls: 1, spun: false };
+    function nowTime() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    let daily = { date: todayIso(), rerolls: 1, spun: false };
 
     function loadDaily() {
-      const saved = JSON.parse(localStorage.getItem(DAILY_KEY) || '{}');
-      const nowKey = todayKey();
-      if (saved.date === nowKey) {
+      const saved = JSON.parse(localStorage.getItem(KEYS.DAILY) || '{}');
+      const today = todayIso();
+      if (saved.date === today) {
         daily = saved;
       } else {
-        daily = { date: nowKey, rerolls: 1, spun: false };
-        saveDaily();
+        daily = { date: today, rerolls: 1, spun: false };
+        localStorage.setItem(KEYS.DAILY, JSON.stringify(daily));
       }
     }
 
-    function saveDaily() {
-      localStorage.setItem(DAILY_KEY, JSON.stringify(daily));
-    }
-
-    function saveOptions() {
-      localStorage.setItem(DATA_KEY, JSON.stringify(options));
-    }
-
-    function saveMetricsStorage() {
-      localStorage.setItem(METRIC_KEY, JSON.stringify(metrics));
-    }
-
-    function saveFundStorage() {
-      localStorage.setItem(FUND_KEY, String(fund));
+    function saveAll() {
+      localStorage.setItem(KEYS.OPTIONS, JSON.stringify(options));
+      localStorage.setItem(KEYS.DAILY, JSON.stringify(daily));
+      localStorage.setItem(KEYS.STATS, JSON.stringify(stats));
+      localStorage.setItem(KEYS.LOGS, JSON.stringify(spinLogs));
+      localStorage.setItem(KEYS.METRICS, JSON.stringify(metrics));
     }
 
     function init() {
       const d = new Date();
       const day = d.getDay();
       const names = ['日', '一', '二', '三', '四', '五', '六'];
-      document.getElementById('datePill').textContent = `${d.getMonth() + 1}/${d.getDate()}（週${names[day]}）`;
-      document.getElementById('metricDate').value = todayIso();
+      document.getElementById('dateLabel').textContent = `${d.getMonth() + 1}/${d.getDate()} 週${names[day]}`;
+      document.getElementById('mDate').value = todayIso();
 
       mode = (day === 0 || day === 6) ? 'weekend' : 'weekday';
       loadDaily();
-      syncTabs();
+      updateHUD();
+      syncModeUI();
       renderChips();
-      renderRewardMenu();
-      renderFund();
+      renderSpinLogs();
       renderMetrics();
       drawWheel();
     }
 
-    function switchMode(nextMode) {
+    function switchView(view) {
+      document.getElementById('navGame').classList.toggle('active', view === 'game');
+      document.getElementById('navBody').classList.toggle('active', view === 'body');
+      document.getElementById('viewGame').classList.toggle('active', view === 'game');
+      document.getElementById('viewBody').classList.toggle('active', view === 'body');
+    }
+
+    function setMode(nextMode) {
       if (spinning) return;
       mode = nextMode;
-      syncTabs();
+      syncModeUI();
       drawWheel();
     }
 
-    function syncTabs() {
-      document.getElementById('tabWeekday').classList.toggle('active', mode === 'weekday');
-      document.getElementById('tabWeekend').classList.toggle('active', mode === 'weekend');
-      const btn = document.getElementById('rerollBtn');
-      btn.textContent = `重抽 (剩 ${daily.rerolls} 次)`;
-      btn.disabled = !daily.spun || daily.rerolls <= 0 || spinning;
+    function syncModeUI() {
+      document.getElementById('modeWeekday').classList.toggle('active', mode === 'weekday');
+      document.getElementById('modeWeekend').classList.toggle('active', mode === 'weekend');
+      const rBtn = document.getElementById('rerollBtn');
+      rBtn.textContent = `重抽 (${daily.rerolls})`;
+      rBtn.disabled = !daily.spun || daily.rerolls <= 0 || spinning;
+    }
+
+    function updateHUD() {
+      document.getElementById('hudStreak').textContent = `${stats.streak} 餐`;
+      const leftToPity = Math.max(1, 5 - stats.pityCount);
+      document.getElementById('hudPity').textContent = leftToPity === 1 ? '本餐必出稀有+' : `剩 ${leftToPity} 餐`;
+      document.getElementById('hudFund').textContent = `${stats.fund} 元`;
+      document.getElementById('panelFund').textContent = stats.fund;
     }
 
     function drawWheel() {
@@ -918,15 +963,21 @@
       ctx.arc(cx, cy, 34, 0, Math.PI * 2);
       ctx.fillStyle = '#FFFFFF';
       ctx.fill();
-      ctx.strokeStyle = '#DFDBD0';
+      ctx.strokeStyle = '#E2DED3';
       ctx.lineWidth = 4;
       ctx.stroke();
     }
 
-    function startSpin(isReroll) {
+    function spin(isReroll) {
       const list = options[mode];
       if (spinning || !list.length) return;
       if (isReroll && daily.rerolls <= 0) return;
+
+      // 如果上一餐有抽但沒點破關就開啟新的一餐，連勝溫和歸零（不扣基金）
+      if (!isReroll && currentQuest && !currentQuest.opened) {
+        stats.streak = 0;
+        updateHUD();
+      }
 
       spinning = true;
       document.getElementById('spinBtn').disabled = true;
@@ -939,7 +990,7 @@
       const delta = Math.PI * 10 + target - (angle % (Math.PI * 2));
       const startAngle = angle;
       const t0 = performance.now();
-      const duration = 2100;
+      const duration = 2000;
 
       function frame(now) {
         const p = Math.min((now - t0) / duration, 1);
@@ -954,138 +1005,229 @@
           document.getElementById('spinBtn').disabled = false;
           daily.spun = true;
           if (isReroll) daily.rerolls = Math.max(0, daily.rerolls - 1);
-          saveDaily();
-          syncTabs();
-          renderResult(list[pickIdx]);
+          setupQuest(list[pickIdx], isReroll);
+          saveAll();
+          syncModeUI();
         }
       }
 
       requestAnimationFrame(frame);
     }
 
-    function renderResult(mealObj) {
+    function setupQuest(mealObj, isReroll) {
+      const tip = options.tips[Math.floor(Math.random() * options.tips.length)];
+      const bonusPct = Math.min(25, stats.streak * 5);
+
+      document.getElementById('mealModeTag').textContent = mode === 'weekday' ? '平日高蛋白池' : '假日放寬池';
       document.getElementById('mealTitle').textContent = `${mealObj.emoji || '🍽️'} ${mealObj.short}`;
       document.getElementById('mealDetail').textContent = mealObj.detail || mealObj.short;
+      document.getElementById('extraTip').textContent = tip;
+      document.getElementById('streakBonusTag').textContent = `連勝掉落加成 +${bonusPct}%`;
 
-      const orders = options.orders;
-      document.getElementById('orderText').textContent = orders[Math.floor(Math.random() * orders.length)];
+      // 重置盲盒為「未開箱」狀態（先做任務再開獎）
+      const chestBtn = document.getElementById('openChestBtn');
+      chestBtn.disabled = false;
+      chestBtn.className = 'open-chest-btn';
+      chestBtn.textContent = '我已照順序吃完 ➔ 立即開盲盒！';
 
-      const checkEl = document.getElementById('doneCheck');
-      checkEl.checked = false;
-      updateLock();
-      renderRewardMenu();
+      const chestCard = document.getElementById('chestCard');
+      chestCard.className = 'q-card chest';
+      document.getElementById('rarityBadge').className = 'rarity-pill';
+      document.getElementById('rarityBadge').textContent = '未開啟';
+      document.getElementById('mysteryState').style.display = 'block';
+      document.getElementById('lootState').className = 'loot-reveal';
 
-      document.getElementById('cardsBox').classList.add('visible');
-    }
+      const logId = (isReroll && currentQuest) ? currentQuest.id : Date.now();
+      currentQuest = {
+        id: logId,
+        date: todayIso(),
+        time: nowTime(),
+        emoji: mealObj.emoji || '🍽️',
+        short: mealObj.short,
+        detail: mealObj.detail || mealObj.short,
+        opened: false,
+        loot: '尚未開箱',
+        tier: 'none'
+      };
 
-    function renderRewardMenu() {
-      const menu = document.getElementById('rewardMenu');
-      menu.innerHTML = '';
-      options.rewards.forEach((item, idx) => {
-        const label = document.createElement('label');
-        label.className = 'reward-option';
-        label.innerHTML = `
-          <input type="radio" name="chosenReward" value="${idx}" />
-          <span><span class="reward-tag">${item.tag || '自選'}</span>${item.text}</span>
-        `;
-        menu.appendChild(label);
-      });
-    }
-
-    function updateLock() {
-      const checked = document.getElementById('doneCheck').checked;
-      const wrap = document.getElementById('rewardWrap');
-      const badge = document.getElementById('rewardBadge');
-      if (checked) {
-        wrap.className = 'clear-text';
-        badge.className = 'badge rare';
-        badge.textContent = '已解鎖・可任選一項';
+      if (isReroll) {
+        const idx = spinLogs.findIndex(x => x.id === logId);
+        if (idx !== -1) spinLogs[idx] = { ...currentQuest };
+        else spinLogs.unshift({ ...currentQuest });
       } else {
-        wrap.className = 'blur-text';
-        badge.className = 'badge';
-        badge.textContent = '完成順序後解鎖';
+        spinLogs.unshift({ ...currentQuest });
       }
+
+      document.getElementById('questFlow').classList.add('show');
+      renderSpinLogs();
     }
 
-    function changeFund(amount) {
-      fund = Math.max(0, fund + amount);
-      saveFundStorage();
-      renderFund();
+    function completeAndOpenChest() {
+      if (!currentQuest || currentQuest.opened) return;
+
+      // 計算連勝加成與 5 餐保底
+      stats.streak += 1;
+      stats.pityCount += 1;
+      const bonus = Math.min(25, (stats.streak - 1) * 5);
+      const isPityTriggered = stats.pityCount >= 5;
+
+      const roll = Math.random() * 100;
+      let tier = 'common';
+      let badgeText = '普通獎勵';
+
+      const legendThreshold = (mode === 'weekend' ? 80 : 90) - Math.floor(bonus * 0.4);
+      const rareThreshold = (mode === 'weekend' ? 40 : 60) - bonus;
+
+      if (roll >= legendThreshold) {
+        tier = 'legend';
+        badgeText = '✨ 大獎掉落';
+        stats.pityCount = 0;
+      } else if (roll >= rareThreshold || isPityTriggered) {
+        tier = 'rare';
+        badgeText = isPityTriggered ? '🎯 保底稀有' : '★ 稀有獎勵';
+        stats.pityCount = 0;
+      }
+
+      const pool = options.loots[tier];
+      const lootText = pool[Math.floor(Math.random() * pool.length)];
+
+      // 自動入帳盲盒基金 +50（若抽到基金加碼卡再多 +100）
+      let earnedFund = 50;
+      if (lootText.includes('+100')) earnedFund += 100;
+      stats.fund += earnedFund;
+
+      currentQuest.opened = true;
+      currentQuest.loot = lootText;
+      currentQuest.tier = tier;
+
+      const idx = spinLogs.findIndex(x => x.id === currentQuest.id);
+      if (idx !== -1) spinLogs[idx] = { ...currentQuest };
+
+      // 更新畫面開箱結果
+      const chestBtn = document.getElementById('openChestBtn');
+      chestBtn.disabled = true;
+      chestBtn.className = 'open-chest-btn opened';
+      chestBtn.textContent = '✓ 已完成進食順序並開啟盲盒';
+
+      const chestCard = document.getElementById('chestCard');
+      chestCard.className = 'q-card chest' + (tier === 'legend' ? ' legend' : '');
+
+      const badge = document.getElementById('rarityBadge');
+      badge.className = 'rarity-pill' + (tier === 'rare' ? ' rare' : tier === 'legend' ? ' legend' : '');
+      badge.textContent = badgeText;
+
+      document.getElementById('mysteryState').style.display = 'none';
+      document.getElementById('lootTitle').textContent = lootText;
+      document.getElementById('lootBonus').textContent = `連勝累積 ${stats.streak} 餐｜盲盒基金自動 +${earnedFund} 元`;
+      document.getElementById('lootState').className = 'loot-reveal show';
+
+      updateHUD();
+      renderSpinLogs();
+      saveAll();
+    }
+
+    function adjustFund(val) {
+      stats.fund = Math.max(0, stats.fund + val);
+      updateHUD();
+      saveAll();
     }
 
     function resetFund() {
-      fund = 0;
-      saveFundStorage();
-      renderFund();
+      stats.fund = 0;
+      updateHUD();
+      saveAll();
     }
 
-    function renderFund() {
-      document.getElementById('fundAmount').textContent = fund;
+    function deleteSpinLog(id) {
+      spinLogs = spinLogs.filter(x => x.id !== id);
+      if (currentQuest && currentQuest.id === id) currentQuest = null;
+      renderSpinLogs();
+      saveAll();
     }
 
-    function saveMetricLog() {
-      const dateVal = document.getElementById('metricDate').value || todayIso();
-      const weightVal = parseFloat(document.getElementById('metricWeight').value);
-      const waistVal = parseFloat(document.getElementById('metricWaist').value);
-      const noteVal = document.getElementById('metricNote').value.trim();
+    function renderSpinLogs() {
+      document.getElementById('spinLogCount').textContent = `共 ${spinLogs.length} 筆`;
+      const box = document.getElementById('spinLogList');
+      if (!spinLogs.length) {
+        box.innerHTML = '<div class="empty-msg">尚無轉盤紀錄，轉出餐點後會自動依日期儲存。</div>';
+        return;
+      }
 
-      if (isNaN(weightVal) && isNaN(waistVal)) return;
+      box.innerHTML = '';
+      spinLogs.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'log-row';
+        const stateText = item.opened ? '已開箱' : '未開箱';
+        row.innerHTML = `
+          <div style="flex:1;">
+            <div style="font-weight:700;">${item.date.slice(5)} ${item.time}｜${item.emoji} ${item.short}（${stateText}）</div>
+            <div style="font-size:0.82rem; color:var(--muted);">搭配：${item.detail}</div>
+            <div style="font-size:0.82rem; color:var(--sage);">獎勵：${item.loot}</div>
+          </div>
+          <button class="del-btn" onclick="deleteSpinLog(${item.id})">×</button>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function addMetric() {
+      const dateVal = document.getElementById('mDate').value || todayIso();
+      const wVal = parseFloat(document.getElementById('mWeight').value);
+      const waistVal = parseFloat(document.getElementById('mWaist').value);
+      const noteVal = document.getElementById('mNote').value.trim();
+
+      if (isNaN(wVal) && isNaN(waistVal)) return;
 
       metrics.unshift({
         id: Date.now(),
         date: dateVal,
-        weight: isNaN(weightVal) ? null : weightVal.toFixed(1),
+        weight: isNaN(wVal) ? null : wVal.toFixed(1),
         waist: isNaN(waistVal) ? null : waistVal.toFixed(1),
         note: noteVal
       });
 
       metrics.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
-      saveMetricsStorage();
-
-      document.getElementById('metricWeight').value = '';
-      document.getElementById('metricWaist').value = '';
-      document.getElementById('metricNote').value = '';
+      document.getElementById('mWeight').value = '';
+      document.getElementById('mWaist').value = '';
+      document.getElementById('mNote').value = '';
       renderMetrics();
+      saveAll();
     }
 
-    function deleteMetricLog(id) {
-      metrics = metrics.filter(item => item.id !== id);
-      saveMetricsStorage();
+    function deleteMetric(id) {
+      metrics = metrics.filter(x => x.id !== id);
       renderMetrics();
+      saveAll();
     }
 
     function renderMetrics() {
-      const summaryEl = document.getElementById('latestSummary');
-      const listEl = document.getElementById('historyList');
+      const latestEl = document.getElementById('metricLatest');
+      const listEl = document.getElementById('metricList');
 
       if (!metrics.length) {
-        summaryEl.textContent = '尚無紀錄';
-        listEl.innerHTML = '<div class="empty-hint">輸入體重或腰圍後按儲存，紀錄會留在這台裝置中。</div>';
+        latestEl.textContent = '尚無紀錄';
+        listEl.innerHTML = '<div class="empty-msg">尚無體重或腰圍紀錄</div>';
         return;
       }
 
-      const latest = metrics[0];
-      const parts = [];
-      if (latest.weight !== null) parts.push(`${latest.weight} kg`);
-      if (latest.waist !== null) parts.push(`腰 ${latest.waist} cm`);
-      summaryEl.textContent = `最新：${parts.join(' / ')}`;
+      const top = metrics[0];
+      const summary = [];
+      if (top.weight !== null) summary.push(`${top.weight} kg`);
+      if (top.waist !== null) summary.push(`腰 ${top.waist} cm`);
+      latestEl.textContent = `最新：${summary.join(' / ')}`;
 
       listEl.innerHTML = '';
       metrics.forEach(item => {
         const row = document.createElement('div');
-        row.className = 'history-item';
-
-        const metricText = [];
-        if (item.weight !== null) metricText.push(`${item.weight} kg`);
-        if (item.waist !== null) metricText.push(`腰圍 ${item.waist} cm`);
-        if (item.note) metricText.push(`（${item.note}）`);
+        row.className = 'log-row';
+        const parts = [];
+        if (item.weight !== null) parts.push(`${item.weight} kg`);
+        if (item.waist !== null) parts.push(`腰圍 ${item.waist} cm`);
+        if (item.note) parts.push(`（${item.note}）`);
 
         row.innerHTML = `
-          <div>
-            <span class="history-date">${item.date.slice(5)}</span>
-            <span class="history-vals">${metricText.join(' ')}</span>
-          </div>
-          <button class="del-log-btn" onclick="deleteMetricLog(${item.id})" title="刪除">×</button>
+          <div><strong>${item.date.slice(5)}</strong>｜${parts.join(' ')}</div>
+          <button class="del-btn" onclick="deleteMetric(${item.id})">×</button>
         `;
         listEl.appendChild(row);
       });
@@ -1098,74 +1240,46 @@
         options[m].forEach((item, idx) => {
           const el = document.createElement('span');
           el.className = 'chip';
-          el.title = item.detail || '';
-          el.innerHTML = `${item.emoji || '🍽️'} ${item.short}<button onclick="removeOption('${m}', ${idx})">×</button>`;
+          el.innerHTML = `${item.emoji || '🍽️'} ${item.short}<button onclick="removeMealOption('${m}', ${idx})">×</button>`;
           box.appendChild(el);
         });
       });
-
-      const rBox = document.getElementById('chipsRewards');
-      rBox.innerHTML = '';
-      options.rewards.forEach((item, idx) => {
-        const el = document.createElement('span');
-        el.className = 'chip';
-        el.innerHTML = `${item.text}<button onclick="removeRewardOption(${idx})">×</button>`;
-        rBox.appendChild(el);
-      });
     }
 
-    function addOption(m) {
-      const emojiInput = document.getElementById(m === 'weekday' ? 'emojiWeekday' : 'emojiWeekend');
-      const shortInput = document.getElementById(m === 'weekday' ? 'shortWeekday' : 'shortWeekend');
-      const detailInput = document.getElementById(m === 'weekday' ? 'detailWeekday' : 'detailWeekend');
+    function addMealOption(m) {
+      const em = document.getElementById(m === 'weekday' ? 'emWeekday' : 'emWeekend');
+      const sh = document.getElementById(m === 'weekday' ? 'shWeekday' : 'shWeekend');
+      const de = document.getElementById(m === 'weekday' ? 'deWeekday' : 'deWeekend');
 
-      const emojiVal = emojiInput.value.trim() || '🍽️';
-      const shortVal = shortInput.value.trim();
-      const detailVal = detailInput.value.trim() || shortVal;
-
+      const shortVal = sh.value.trim();
       if (!shortVal) return;
 
-      options[m].push({ emoji: emojiVal, short: shortVal, detail: detailVal });
-      emojiInput.value = '';
-      shortInput.value = '';
-      detailInput.value = '';
-      saveOptions();
+      options[m].push({
+        emoji: em.value.trim() || '🍽️',
+        short: shortVal,
+        detail: de.value.trim() || shortVal
+      });
+
+      em.value = '';
+      sh.value = '';
+      de.value = '';
       renderChips();
+      saveAll();
       if (mode === m) drawWheel();
     }
 
-    function removeOption(m, idx) {
+    function removeMealOption(m, idx) {
       if (options[m].length <= 2) return;
       options[m].splice(idx, 1);
-      saveOptions();
       renderChips();
+      saveAll();
       if (mode === m) drawWheel();
     }
 
-    function addRewardOption() {
-      const input = document.getElementById('newRewardText');
-      const val = input.value.trim();
-      if (!val) return;
-      options.rewards.push({ tag: '自訂', text: val });
-      input.value = '';
-      saveOptions();
-      renderChips();
-      renderRewardMenu();
-    }
-
-    function removeRewardOption(idx) {
-      if (options.rewards.length <= 1) return;
-      options.rewards.splice(idx, 1);
-      saveOptions();
-      renderChips();
-      renderRewardMenu();
-    }
-
-    function resetOptions() {
+    function resetAllOptions() {
       options = JSON.parse(JSON.stringify(DEFAULT_OPTIONS));
-      saveOptions();
       renderChips();
-      renderRewardMenu();
+      saveAll();
       drawWheel();
     }
 
